@@ -55,10 +55,12 @@ html, body {
   gap: var(--space-5);
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--transition-screen), visibility var(--transition-screen);
+  /* Sequencial: a tela que sai some antes de a nova aparecer (sem sobrepor títulos). */
+  transition: opacity var(--transition-screen-out) ease, visibility 0s linear var(--transition-screen-out);
 }
 
 .screen.is-active {
+  transition: opacity var(--transition-screen-in) ease var(--transition-screen-out), visibility 0s linear var(--transition-screen-out);
   opacity: 1;
   visibility: visible;
 }

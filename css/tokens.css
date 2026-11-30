@@ -56,7 +56,8 @@
   --border-width: 2px;
 
   /* ---------- Movimento ---------- */
-  --transition-screen: 600ms ease;
+  --transition-screen-out: 300ms;  /* tela que sai */
+  --transition-screen-in:  300ms;  /* tela que entra (começa depois da saída) */
 
   /* ---------- Rodapé ---------- */
   --footer-height: 64px;
