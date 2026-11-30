@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dash BovCapital</title>
+  <style>
+    html, body {
+      margin: 0; height: 100%;
+      background: #0b0f14; color: #9aa7b4;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    p { font-size: 32px; }
+  </style>
+</head>
+<body>
+  <p id="msg">Abrindo o painel…</p>
+  <script>
+    // Troque pela URL publicada. Use a mesma URL que vai no navegador da TV.
+    var DASH_URL = "https://SEU-USUARIO.github.io/SEU-REPO/";
+    var RETRY_MS = 30 * 1000;
+    var msg = document.getElementById("msg");
+
+    // Checa se a URL responde antes de navegar. Sem rede, tenta de novo.
+    function tryOpen() {
+      fetch(DASH_URL, { mode: "no-cors", cache: "no-store" })
+        .then(function () { window.location.replace(DASH_URL); })
+        .catch(function () {
+          msg.textContent = "Sem conexão. Tentando de novo em 30 s…";
+          setTimeout(tryOpen, RETRY_MS);
+        });
+    }
+
+    tryOpen();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plano B: app Tizen mínimo que só abre a URL do painel.
+     Ajuste apenas se o Tizen Studio reclamar (ver docs/instalacao-the-frame.md, seção "Plano B"). -->
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/aqnarf/dash-tv"
+        version="1.0.0"
+        viewmodes="maximized">
+  <tizen:application id="DashBov01.DashTV" package="DashBov01" required_version="5.5"/>
+  <content src="index.html"/>
+  <name>Dash BovCapital</name>
+  <icon src="icon.png"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape"
+                 context-menu="disable"
+                 background-support="disable"
+                 encryption="disable"
+                 install-location="auto"
+                 hwkey-event="enable"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+</widget>

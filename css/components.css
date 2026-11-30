@@ -1,0 +1,150 @@
+/*
+ * COMPONENTES (fase 3): KPI, indicador de variação, gráfico SVG e rodapé.
+ * Carregado depois de base.css. Usa só tokens de tokens.css.
+ */
+
+/* ---------- Grade com KPI principal ----------
+ * O 1º KPI ocupa a coluna da esquerda inteira; os demais empilham à direita.
+ * Hierarquia explícita: o olhar cai primeiro no número que mais importa. */
+.kpi-grid.kpi-grid--hero {
+  grid-template-columns: var(--kpi-hero-col) 1fr;
+  grid-template-rows: repeat(var(--kpi-rows, 3), minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.kpi-grid { min-height: 0; }
+.kpi-grid--hero .kpi-card--hero { grid-row: 1 / -1; }
+
+/* ---------- Card de KPI ---------- */
+.kpi-card {
+  position: relative;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-5);
+  overflow: hidden;
+  min-height: 0;
+}
+.kpi-body { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-value { white-space: nowrap; border-radius: var(--radius-sm); }
+.kpi-label, .delta-row { line-height: var(--line-height-tight); }
+.kpi-hint { font-size: var(--font-size-caption); color: var(--color-text-muted); }
+.kpi-spark { height: var(--space-10); }
+.kpi-spark[hidden], .kpi-hint[hidden] { display: none; }
+
+.kpi-card--hero {
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  border-color: var(--color-accent-muted);
+}
+.kpi-card--hero .kpi-label { font-size: var(--font-size-title); }
+.kpi-card--hero .kpi-value { font-size: var(--font-size-hero); }
+.kpi-card--hero .delta-row { font-size: var(--font-size-delta-hero); }
+.kpi-card--hero .delta { font-size: var(--font-size-delta-hero); }
+.kpi-card--hero .kpi-spark { height: var(--space-12); }
+
+/* Brilho curto quando o valor muda numa atualização (sem recarregar a página) */
+.kpi-value.is-changed { animation: kpi-flash 1.6s ease-out; }
+@keyframes kpi-flash {
+  0%   { background: var(--color-flash); }
+  100% { background: transparent; }
+}
+
+/* ---------- Indicador de variação ----------
+ * Seta (▲▼●) + sinal + cor: o sentido não depende só da cor.
+ * A cor segue o "bom/ruim" (tone-*), a seta segue o sentido (is-up/down). */
+.delta-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-size-body);
+}
+.delta-row[hidden] { display: none; }
+.delta.tone-positive { color: var(--color-positive); }
+.delta.tone-negative { color: var(--color-negative); }
+.delta.tone-neutral  { color: var(--color-neutral); }
+.delta.is-none::before { content: none; }
+.delta-context { color: var(--color-text-muted); font-size: var(--font-size-caption); }
+
+/* ---------- Gráfico SVG ---------- */
+.chart {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+.chart-head[hidden], .chart-subtitle[hidden] { display: none; }
+.chart-title { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); }
+.chart-subtitle { font-size: var(--font-size-body); color: var(--color-text-muted); }
+.chart-plot { flex: 1; position: relative; min-height: 0; }
+.chart-svg { position: absolute; top: 0; left: 0; display: block; overflow: visible; }
+
+.chart-gridline { stroke: var(--color-border); stroke-width: var(--chart-grid-width); }
+.chart-baseline { stroke: var(--color-text-muted); stroke-width: var(--chart-grid-width); }
+
+.chart-axis-label {
+  fill: var(--color-text-muted);
+  font-family: var(--font-family-num);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+.chart-axis-label.is-current { fill: var(--color-text); font-weight: var(--font-weight-bold); }
+
+.chart-value-label {
+  fill: var(--color-text-muted);
+  font-family: var(--font-family-num);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+/* Contorno na cor do card: rótulos continuam legíveis quando cruzam a linha de média */
+.chart-value-label, .chart-reference-label {
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: var(--space-1);
+  stroke-linejoin: round;
+}
+.chart-value-label.is-current { fill: var(--color-text); font-size: var(--font-size-body); }
+
+/* Barras: períodos anteriores apagados, o atual em destaque */
+.chart-bar { fill: var(--color-accent-muted); }
+.chart-bar.is-current { fill: var(--color-accent); }
+
+/* Linha */
+.chart-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--chart-line-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart-area { fill: var(--color-accent); opacity: var(--chart-area-opacity); }
+.chart-marker { fill: var(--color-accent); stroke: var(--color-surface); stroke-width: 4px; }
+
+/* Referência (média do período) */
+.chart-reference-line {
+  stroke: var(--color-text-muted);
+  stroke-width: var(--chart-grid-width);
+  stroke-dasharray: 12 10;
+}
+.chart-reference-label {
+  fill: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sparkline no card de KPI */
+.sparkline { display: block; overflow: visible; }
+.sparkline-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--chart-line-width);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sparkline-dot { fill: var(--color-accent); }
+
+/* ---------- Rodapé ---------- */
+.footer-updated { font-variant-numeric: tabular-nums; }
+.footer-updated.is-stale { font-weight: var(--font-weight-bold); }
+.footer-source { flex: 1; text-align: center; }
+.footer-source[hidden] { display: none; }

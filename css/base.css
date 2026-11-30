@@ -1,0 +1,234 @@
+/*
+ * LAYOUT E COMPONENTES
+ * Usa só tokens de tokens.css. Valores soltos aqui são exceção.
+ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  cursor: none;               /* TV: sem ponteiro, sem hover */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Canvas fixo 1920×1080, escalado via JS (js/scale.js) ---------- */
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* Área segura: tudo que importa fica aqui dentro */
+.safe-area {
+  position: absolute;
+  top: var(--safe-y);
+  right: var(--safe-x);
+  bottom: var(--safe-y);
+  left: var(--safe-x);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Contorno da área segura, ligado com ?debug=1 na URL */
+.debug .safe-area { outline: var(--border-width) dashed var(--color-warning); }
+
+/* ---------- Telas ---------- */
+.screens {
+  position: relative;
+  flex: 1;
+}
+
+.screen {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-screen), visibility var(--transition-screen);
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.screen-title {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.screen-subtitle {
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+/* ---------- Grade de KPIs ---------- */
+.kpi-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.kpi-card {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-label {
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+}
+
+.kpi-value {
+  font-family: var(--font-family-num);
+  font-size: var(--font-size-kpi);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Indicador de variação ---------- */
+.delta {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.delta::before { margin-right: var(--space-1); }
+.delta.is-up     { color: var(--color-positive); }
+.delta.is-up::before   { content: "▲"; }
+.delta.is-down   { color: var(--color-negative); }
+.delta.is-down::before { content: "▼"; }
+.delta.is-flat   { color: var(--color-neutral); }
+.delta.is-flat::before { content: "●"; }
+
+/* ---------- Gráfico (placeholder até a fase 3 com Chart.js/ECharts) ---------- */
+.chart-card {
+  flex: 1;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  height: 100%;
+}
+
+.bar-track {
+  flex: 1;
+  width: 100%;
+  position: relative;
+}
+
+.bar-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.bar-label,
+.bar-value {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bar-value { color: var(--color-text); }
+
+/* ---------- Lista de destaques ---------- */
+.rank-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rank-item {
+  display: grid;
+  grid-template-columns: var(--space-10) 1fr auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-body);
+}
+
+.rank-pos  { color: var(--color-text-muted); font-weight: var(--font-weight-bold); }
+.rank-name { font-weight: var(--font-weight-bold); }
+.rank-value { font-variant-numeric: tabular-nums; }
+
+/* ---------- Rodapé ---------- */
+.footer {
+  height: var(--footer-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  border-top: var(--border-width) solid var(--color-border);
+  padding-top: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.footer-updated.is-stale { color: var(--color-warning); }
+
+.footer-status { display: flex; align-items: center; gap: var(--space-3); }
+
+.dots { display: flex; gap: var(--space-1); }
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-surface-2);
+}
+.dot.is-active { background: var(--color-accent); }
+
+.paused-badge {
+  display: none;
+  color: var(--color-bg);
+  background: var(--color-warning);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+.is-paused .paused-badge { display: inline-block; }

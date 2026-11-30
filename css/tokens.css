@@ -1,0 +1,80 @@
+/*
+ * TOKENS DE DESIGN
+ * O design final entra trocando apenas os valores abaixo.
+ * Nenhuma lógica (JS) depende destes valores.
+ */
+:root {
+  /* ---------- Cores ---------- */
+  --color-bg:            #0b0f14;  /* fundo da tela */
+  --color-surface:       #151b23;  /* fundo dos cards */
+  --color-surface-2:     #1e2630;  /* elementos internos / trilhos */
+  --color-border:        #2a3440;
+  --color-text:          #f2f5f8;  /* texto principal (alto contraste) */
+  --color-text-muted:    #9aa7b4;  /* rótulos e legendas */
+  --color-accent:        #4cc2ff;  /* destaque da marca */
+  --color-positive:      #3ddc84;  /* variação positiva */
+  --color-negative:      #ff5c5c;  /* variação negativa */
+  --color-neutral:       #9aa7b4;  /* variação zero */
+  --color-warning:       #ffb020;  /* dado desatualizado */
+
+  /* ---------- Tipografia ---------- */
+  --font-family:         "Inter", "Segoe UI", "Roboto", "SamsungOne", system-ui, sans-serif;
+  --font-family-num:     var(--font-family);
+  --font-weight-regular: 400;
+  --font-weight-bold:    700;
+
+  /* Escala pensada para leitura a 3 m numa TV de 55"+ (px no canvas 1920×1080) */
+  --font-size-caption:   24px;
+  --font-size-body:      32px;
+  --font-size-title:     48px;
+  --font-size-kpi:       96px;
+  --font-size-hero:      144px;
+  --line-height-tight:   1.1;
+  --line-height-body:    1.3;
+
+  /* ---------- Espaçamento (múltiplos de 8px) ---------- */
+  --space-1:   8px;
+  --space-2:  16px;
+  --space-3:  24px;
+  --space-4:  32px;
+  --space-5:  40px;
+  --space-6:  48px;
+  --space-8:  64px;
+  --space-10: 80px;
+  --space-12: 96px;
+
+  /* ---------- Margem de segurança contra overscan ----------
+   * ~5% de cada lado. Nada importante deve ficar fora dela.
+   * Ajuste na fase 7 depois de ver na TV. */
+  --safe-x: 96px;   /* 5% de 1920 */
+  --safe-y: 56px;   /* ~5% de 1080, arredondado para múltiplo de 8 */
+
+  /* ---------- Forma ---------- */
+  --radius-sm:  8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --border-width: 2px;
+
+  /* ---------- Movimento ---------- */
+  --transition-screen: 600ms ease;
+
+  /* ---------- Rodapé ---------- */
+  --footer-height: 64px;
+
+  /* ---------- Componentes: KPI, variação, gráfico (fase 3) ---------- */
+  --color-accent-muted:  #27566f;  /* barras de períodos anteriores (o atual usa --color-accent) */
+  --color-flash:         rgba(76, 194, 255, 0.18); /* brilho breve quando um valor muda */
+  --font-size-delta-hero: 40px;
+  --kpi-hero-col:        1.3fr;    /* largura do card principal (os demais têm 1fr) */
+
+  --chart-line-width:    4px;      /* linhas grossas o bastante para 3 m */
+  --chart-grid-width:    2px;
+  --chart-area-opacity:  0.14;
+  --chart-marker-r:      10px;
+  --chart-bar-radius:    8px;
+  --chart-bar-max:       160px;
+  --chart-pad-left:      120px;    /* espaço dos rótulos do eixo Y */
+  --chart-pad-right:     24px;
+  --chart-pad-top:       72px;     /* espaço do rótulo do valor atual */
+  --chart-pad-bottom:    56px;     /* espaço dos rótulos do eixo X */
+}
