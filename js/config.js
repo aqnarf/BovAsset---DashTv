@@ -7,8 +7,8 @@ window.DASH = window.DASH || {};
 DASH.config = {
   // URL do Google Sheets publicado como CSV (fase 1/4).
   // Enquanto for null, o painel usa os dados fixos de js/sample-data.js.
-  // Planilha de teste (leitura por link). Trocar pela planilha real depois.
-  dataUrl: "https://docs.google.com/spreadsheets/d/1WvvEMOAN23TCGsk2px90FLOam6cHoAZL29Kc2_ZRO0Y/export?format=csv&gid=0",
+  // Planilha publicada na web (Arquivo > Compartilhar > Publicar na web > CSV).
+  dataUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT93E6IZciAqcDv31vBZG_mzlO0M4dxIjcwh5mWvCbzX-5UO6VJKDAIzLD33E0RmquetLJ1-N0smgdD/pub?output=csv",
 
   // Intervalo de atualização dos dados (ms). Sem recarregar a página.
   // 1 min durante os testes; voltar para 5 * 60 * 1000 em produção.

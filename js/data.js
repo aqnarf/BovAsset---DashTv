@@ -25,7 +25,7 @@ DASH.data = (function () {
   function candidateUrls() {
     const urls = [cfg.dataUrl];
     const m = /\/spreadsheets\/d\/([\w-]+)/.exec(cfg.dataUrl || "");
-    if (m) {
+    if (m && m[1] !== "e") {  // links /d/e/... (publicados) não têm ID derivável
       const g = /[?&]gid=(\d+)/.exec(cfg.dataUrl);
       const gid = g ? g[1] : "0";
       urls.push("https://docs.google.com/spreadsheets/d/" + m[1] + "/gviz/tq?tqx=out:csv&gid=" + gid);
@@ -37,7 +37,7 @@ DASH.data = (function () {
   function fetchUrl(base) {
     const url = base + (base.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const to = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    const to = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
     return fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
       .then(function (res) {
         if (to) clearTimeout(to);
@@ -66,7 +66,7 @@ DASH.data = (function () {
       .catch(function (err) {
         console.warn("[dash] falha ao buscar dados:", err);
         // Primeira carga falhou: mostra os dados de exemplo em vez de ficar em branco.
-        if (!last) {
+        if (!last || last === DASH.sampleData) {
           last = DASH.sampleData;
           onUpdate(last);
           onStatus({ ok: false, sample: true, lastSuccessAt: null, error: err });
@@ -86,6 +86,12 @@ DASH.data = (function () {
   function start(handlers) {
     onUpdate = handlers.onUpdate || onUpdate;
     onStatus = handlers.onStatus || onStatus;
+    // Mostra o exemplo já no boot; os dados reais substituem assim que chegarem.
+    if (cfg.dataUrl && !last) {
+      last = DASH.sampleData;
+      onUpdate(last);
+      onStatus({ ok: false, sample: true, loading: true, lastSuccessAt: null });
+    }
     fetchOnce();
     setInterval(fetchOnce, cfg.refreshMs);
   }
