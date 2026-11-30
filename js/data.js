@@ -18,13 +18,24 @@ DASH.data = (function () {
   function mapRows(rows) { return DASH.csv.toModel(rows); }
   function parseCsv(text) { return DASH.csv.parse(text); }
 
-  function fetchOnce() {
-    if (!cfg.dataUrl) {
-      succeed(DASH.sampleData);
-      return Promise.resolve();
+  // URLs tentadas em ordem. O /export do Google redireciona para outro domínio e,
+  // em alguns navegadores (inclusive TVs), o redirect falha por CORS. O endpoint
+  // gviz responde com CORS liberado para planilhas compartilhadas por link, e
+  // /pub?output=csv é o formato "Publicar na web".
+  function candidateUrls() {
+    const urls = [cfg.dataUrl];
+    const m = /\/spreadsheets\/d\/([\w-]+)/.exec(cfg.dataUrl || "");
+    if (m) {
+      const g = /[?&]gid=(\d+)/.exec(cfg.dataUrl);
+      const gid = g ? g[1] : "0";
+      urls.push("https://docs.google.com/spreadsheets/d/" + m[1] + "/gviz/tq?tqx=out:csv&gid=" + gid);
+      urls.push("https://docs.google.com/spreadsheets/d/" + m[1] + "/pub?gid=" + gid + "&single=true&output=csv");
     }
-    const sep = cfg.dataUrl.indexOf("?") === -1 ? "?" : "&";
-    const url = cfg.dataUrl + sep + "t=" + Date.now();
+    return urls.filter(function (u, i, a) { return u && a.indexOf(u) === i; });
+  }
+
+  function fetchUrl(base) {
+    const url = base + (base.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
     return fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
@@ -33,9 +44,34 @@ DASH.data = (function () {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.text();
       })
-      .then(function (text) { succeed(mapRows(parseCsv(text))); })
+      .then(function (text) { return mapRows(parseCsv(text)); })
+      .catch(function (e) { if (to) clearTimeout(to); throw e; });
+  }
+
+  function tryUrls(urls, i) {
+    return fetchUrl(urls[i]).catch(function (err) {
+      console.warn("[dash] falha em " + urls[i], err);
+      if (i + 1 < urls.length) return tryUrls(urls, i + 1);
+      throw err;
+    });
+  }
+
+  function fetchOnce() {
+    if (!cfg.dataUrl) {
+      succeed(DASH.sampleData);
+      return Promise.resolve();
+    }
+    return tryUrls(candidateUrls(), 0)
+      .then(function (data) { succeed(data); })
       .catch(function (err) {
-        console.warn("[dash] falha ao buscar dados, mantendo o último valor:", err);
+        console.warn("[dash] falha ao buscar dados:", err);
+        // Primeira carga falhou: mostra os dados de exemplo em vez de ficar em branco.
+        if (!last) {
+          last = DASH.sampleData;
+          onUpdate(last);
+          onStatus({ ok: false, sample: true, lastSuccessAt: null, error: err });
+          return;
+        }
         onStatus({ ok: false, lastSuccessAt: lastSuccessAt, error: err });
       });
   }

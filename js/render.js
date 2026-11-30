@@ -102,6 +102,11 @@ DASH.render = (function () {
     const at = s && s.lastSuccessAt;
     const stale = !s || !s.ok || !at || (Date.now() - at.getTime() > (cfg.staleAfterMs || Infinity));
     footer.setUpdated(at, { stale: at ? stale : false, offline: s && !s.ok });
+    if (s && s.sample) {
+      footer.updated.className = "footer-updated is-stale";
+      footer.updated.textContent = "⚠ Sem conexão com a planilha";
+    }
+    footer.setSource(s && s.sample ? "Dados de exemplo" : "");
   }
 
   function all(data) {
