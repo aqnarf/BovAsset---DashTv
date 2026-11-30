@@ -14,6 +14,7 @@ DASH.data = (function () {
   let lastSuccessAt = null; // Date do último sucesso
   let onUpdate = function () {};
   let onStatus = function () {};
+  let onBusy = function () {};
 
   function mapRows(rows) { return DASH.csv.toModel(rows); }
   function parseCsv(text) { return DASH.csv.parse(text); }
@@ -83,24 +84,52 @@ DASH.data = (function () {
     onStatus({ ok: true, lastSuccessAt: lastSuccessAt });
   }
 
+  // Agenda a próxima busca. Cada busca (automática ou forçada) reinicia o relógio,
+  // então o contador do rodapé sempre mostra o tempo até a próxima.
+  let timer = null;
+  let nextAt = null;   // Date.now() previsto da próxima busca; null enquanto busca
+  let busy = false;
+
+  function schedule() {
+    clearTimeout(timer);
+    nextAt = Date.now() + cfg.refreshMs;
+    timer = setTimeout(refreshNow, cfg.refreshMs);
+  }
+
+  // Busca agora (usada pelo timer, pelo botão e pela tecla do controle).
+  function refreshNow() {
+    if (busy) return Promise.resolve();
+    busy = true;
+    clearTimeout(timer);
+    nextAt = null;
+    onBusy(true);
+    return fetchOnce().then(function () {
+      busy = false;
+      onBusy(false);
+      schedule();
+    });
+  }
+
   function start(handlers) {
     onUpdate = handlers.onUpdate || onUpdate;
     onStatus = handlers.onStatus || onStatus;
+    onBusy = handlers.onBusy || onBusy;
     // Mostra o exemplo já no boot; os dados reais substituem assim que chegarem.
     if (cfg.dataUrl && !last) {
       last = DASH.sampleData;
       onUpdate(last);
       onStatus({ ok: false, sample: true, loading: true, lastSuccessAt: null });
     }
-    fetchOnce();
-    setInterval(fetchOnce, cfg.refreshMs);
+    refreshNow();
   }
 
   return {
     start: start,
-    refresh: fetchOnce,
+    refresh: refreshNow,
     parseCsv: parseCsv,
     getLast: function () { return last; },
-    getLastSuccessAt: function () { return lastSuccessAt; }
+    getLastSuccessAt: function () { return lastSuccessAt; },
+    getNextRefreshAt: function () { return nextAt; },
+    isBusy: function () { return busy; }
   };
 })();

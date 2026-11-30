@@ -148,3 +148,34 @@
 .footer-updated.is-stale { font-weight: var(--font-weight-bold); }
 .footer-source { flex: 1; text-align: center; }
 .footer-source[hidden] { display: none; }
+
+/* ---------- Contador e botão de atualizar (rodapé) ---------- */
+.footer-next { font-variant-numeric: tabular-nums; }
+.refresh-btn {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  cursor: pointer;
+}
+.refresh-btn:disabled { opacity: 0.5; cursor: default; }
+.refresh-btn kbd { font: inherit; color: var(--color-text-muted); margin-left: var(--space-1); }
+
+/* ---------- Identificação dos campos (?debug=1) ----------
+ * Mostra, em cada campo do painel, de qual linha da planilha ele vem. */
+.debug [data-field] { position: relative; }
+.debug [data-field]::after {
+  content: attr(data-field);
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 5;
+  background: var(--color-warning);
+  color: var(--color-bg);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+}

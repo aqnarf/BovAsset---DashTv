@@ -11,8 +11,7 @@ DASH.config = {
   dataUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT93E6IZciAqcDv31vBZG_mzlO0M4dxIjcwh5mWvCbzX-5UO6VJKDAIzLD33E0RmquetLJ1-N0smgdD/pub?output=csv",
 
   // Intervalo de atualização dos dados (ms). Sem recarregar a página.
-  // 1 min durante os testes; voltar para 5 * 60 * 1000 em produção.
-  refreshMs: 60 * 1000,
+  refreshMs: 5 * 60 * 1000,
 
   // Tempo de cada tela na rotação automática (ms). Roteiro: 20 a 30 s.
   screenMs: 25 * 1000,

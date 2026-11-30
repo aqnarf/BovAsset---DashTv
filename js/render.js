@@ -55,19 +55,22 @@ DASH.render = (function () {
         hint: k.hint,
         spark: k.spark
       });
+      kpiCards[i].root.setAttribute("data-field", "kpi · " + k.id + " · ordem " + (i + 1));
     });
   }
 
   // ---------- Gráfico mensal ----------
   let monthlyChart = null;
 
-  function monthly(list) {
+  function monthly(list, id) {
     const el = document.querySelector("[data-slot=monthly]");
     if (!el || !list) return;
     if (!monthlyChart) {
       el.className = "";               // remove o placeholder .bars
       monthlyChart = new DASH.ui.Chart(el);
     }
+    const card = el.closest(".chart-card");
+    if (card) card.setAttribute("data-field", "serie · " + (id || "captacao_mensal"));
     monthlyChart.update(list, {
       type: cfg.monthlyChartType || "bar",
       format: "currency",
@@ -76,12 +79,12 @@ DASH.render = (function () {
   }
 
   // ---------- Ranking ----------
-  function ranking(list) {
+  function ranking(list, id) {
     const el = document.querySelector("[data-slot=ranking]");
     if (!el || !list) return;
     el.innerHTML = list.map(function (r, i) {
       return (
-        '<li class="rank-item">' +
+        '<li class="rank-item" data-field="ranking · ' + esc(id || "ativos") + ' · ordem ' + (i + 1) + '">' +
           '<span class="rank-pos">' + (i + 1) + "º</span>" +
           '<span class="rank-name">' + esc(r.name) + "</span>" +
           '<span class="rank-value">' + f.signedPercent(r.value) + "</span>" +
@@ -112,8 +115,8 @@ DASH.render = (function () {
 
   function all(data) {
     kpis(data.kpis);
-    monthly(data.monthly);
-    ranking(data.ranking);
+    monthly(data.monthly, data.monthlyId);
+    ranking(data.ranking, data.rankingId);
   }
 
   // Redesenha o gráfico se o tamanho do palco mudar (o SVG é medido em px do canvas).
