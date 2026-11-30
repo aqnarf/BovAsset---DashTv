@@ -17,6 +17,42 @@
     if (el) el.textContent = f.time(new Date());
   }
 
+  // ---------- Contador e atualização forçada ----------
+  const KEY_REFRESH = [82, 403]; // "R" no teclado; botão vermelho do controle Samsung
+
+  function tickNext() {
+    const el = document.querySelector("[data-slot=next]");
+    const btn = document.querySelector("[data-slot=refresh]");
+    if (!el) return;
+    const busy = DASH.data.isBusy();
+    const at = DASH.data.getNextRefreshAt();
+    if (busy || !at) {
+      el.textContent = "Atualizando…";
+    } else {
+      const s = Math.max(0, Math.round((at - Date.now()) / 1000));
+      el.textContent = "Próxima em " + Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+    }
+    if (btn) btn.disabled = busy;
+  }
+
+  function forceRefresh() {
+    DASH.data.refresh();
+    tickNext();
+  }
+
+  function initRefreshControls() {
+    const btn = document.querySelector("[data-slot=refresh]");
+    if (btn) btn.addEventListener("click", forceRefresh);
+    document.addEventListener("keydown", function (e) {
+      if (KEY_REFRESH.indexOf(e.keyCode) >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        forceRefresh();
+      }
+    });
+    tickNext();
+    setInterval(tickNext, 1000);
+  }
+
   // ---------- Reload diário ----------
   function scheduleDailyReload() {
     const now = new Date();
@@ -36,8 +72,10 @@
     let lastStatus = { ok: true, lastSuccessAt: null };
     DASH.data.start({
       onUpdate: DASH.render.all,
-      onStatus: function (s) { lastStatus = s; updateFooter(s); }
+      onStatus: function (s) { lastStatus = s; updateFooter(s); },
+      onBusy: tickNext
     });
+    initRefreshControls();
 
     tickClock();
     setInterval(function () {

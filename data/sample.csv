@@ -1,0 +1,17 @@
+tipo,id,rotulo,periodo,valor,anterior,formato,ordem,onde
+kpi,patrimonio,Patrimônio total,,12845300,12545000,currency,1,Tela 1 · Visão geral · card grande à esquerda (KPI principal)
+kpi,captacao,Captação no mês,,1320000,1180000,currency,2,Tela 1 · Visão geral · card pequeno nº 1 à direita
+kpi,rentab12m,Rentabilidade 12m,,0.137,0.143,percent,3,Tela 1 · Visão geral · card pequeno nº 2 à direita
+kpi,clientes,Clientes ativos,,482,482,number,4,Tela 1 · Visão geral · card pequeno nº 3 à direita
+serie,captacao_mensal,Captação mensal,2026-06,820000,,currency,1,"Tela 2 · Captação mensal · barra 1 (mês de ""periodo"")"
+serie,captacao_mensal,Captação mensal,2026-07,940000,,currency,2,"Tela 2 · Captação mensal · barra 2 (mês de ""periodo"")"
+serie,captacao_mensal,Captação mensal,2026-08,760000,,currency,3,"Tela 2 · Captação mensal · barra 3 (mês de ""periodo"")"
+serie,captacao_mensal,Captação mensal,2026-09,1105000,,currency,4,"Tela 2 · Captação mensal · barra 4 (mês de ""periodo"")"
+serie,captacao_mensal,Captação mensal,2026-10,1010000,,currency,5,"Tela 2 · Captação mensal · barra 5 (mês de ""periodo"")"
+serie,captacao_mensal,Captação mensal,2026-11,1320000,,currency,6,"Tela 2 · Captação mensal · barra 6 (mês de ""periodo"")"
+ranking,ativos,Ativo Alfa,,0.082,,percent,1,Tela 3 · Destaques do mês · linha 1
+ranking,ativos,Ativo Beta,,0.061,,percent,2,Tela 3 · Destaques do mês · linha 2
+ranking,ativos,Ativo Gama,,0.047,,percent,3,Tela 3 · Destaques do mês · linha 3
+ranking,ativos,Ativo Delta,,0.012,,percent,4,Tela 3 · Destaques do mês · linha 4
+ranking,ativos,Ativo Épsilon,,-0.019,,percent,5,Tela 3 · Destaques do mês · linha 5
+meta,atualizado_em,Última edição manual,,2026-11-30,,text,1,Não aparece em tela (informação auxiliar)

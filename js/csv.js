@@ -70,7 +70,7 @@ DASH.csv = (function () {
     const byOrder = (a, b) => a.ordem - b.ordem || a._i - b._i;
     const of = t => items.filter(o => o.tipo === t).sort(byOrder);
 
-    const model = { kpis: [], monthly: [], ranking: [], meta: {} };
+    const model = { kpis: [], monthly: [], ranking: [], monthlyId: "", rankingId: "", meta: {} };
     of("kpi").forEach(o => {
       const prev = toNumber(o.anterior);
       model.kpis.push({
@@ -82,12 +82,14 @@ DASH.csv = (function () {
     const series = of("serie");
     if (series.length) {
       const first = series[0].id;
+      model.monthlyId = first;
       series.filter(o => o.id === first)
         .forEach(o => model.monthly.push({ label: periodoLabel(o.periodo), value: o.v }));
     }
     const rank = of("ranking");
     if (rank.length) {
       const first = rank[0].id;
+      model.rankingId = first;
       rank.filter(o => o.id === first).forEach(o => model.ranking.push({ name: o.rotulo, value: o.v }));
     }
     of("meta").forEach(o => { model.meta[o.id] = o.valor; });
