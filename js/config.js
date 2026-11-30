@@ -1,0 +1,41 @@
+/*
+ * CONFIGURAÇÃO
+ * Tudo que é ajustável sem mexer na lógica fica aqui.
+ */
+window.DASH = window.DASH || {};
+
+DASH.config = {
+  // URL do Google Sheets publicado como CSV (fase 1/4).
+  // Enquanto for null, o painel usa os dados fixos de js/sample-data.js.
+  // Planilha de teste (leitura por link). Trocar pela planilha real depois.
+  dataUrl: "https://docs.google.com/spreadsheets/d/1WvvEMOAN23TCGsk2px90FLOam6cHoAZL29Kc2_ZRO0Y/export?format=csv&gid=0",
+
+  // Intervalo de atualização dos dados (ms). Sem recarregar a página.
+  // 1 min durante os testes; voltar para 5 * 60 * 1000 em produção.
+  refreshMs: 60 * 1000,
+
+  // Tempo de cada tela na rotação automática (ms). Roteiro: 20 a 30 s.
+  screenMs: 25 * 1000,
+
+  // Sem input do controle por este tempo, volta ao modo idle (ms). Roteiro: 30 a 60 s.
+  idleResumeMs: 45 * 1000,
+
+  // Recarga completa 1x por dia, neste horário local (evita vazamento de memória
+  // e traz versões novas do código).
+  dailyReloadAt: { hour: 4, minute: 0 },
+
+  // Dado é considerado desatualizado (rodapé em amarelo) após este tempo sem sucesso.
+  staleAfterMs: 15 * 60 * 1000,
+
+  // Comparação exibida ao lado da variação dos KPIs (a coluna "anterior" da planilha).
+  deltaContext: "vs mês anterior",
+
+  // KPIs em que subir é ruim (seta para cima fica vermelha). Use os ids da planilha.
+  invertDelta: [],
+
+  // Tipo do gráfico da tela "Captação mensal": "bar" ou "line".
+  monthlyChartType: "bar",
+
+  locale: "pt-BR",
+  currency: "BRL"
+};

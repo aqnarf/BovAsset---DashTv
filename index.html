@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dash BovCapital</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="stage">
+    <div class="safe-area">
+
+      <main class="screens">
+        <!-- Tela 1: KPIs -->
+        <section class="screen" data-screen="overview">
+          <header>
+            <h1 class="screen-title">Visão geral</h1>
+          </header>
+          <div class="kpi-grid" data-slot="kpis"></div>
+        </section>
+
+        <!-- Tela 2: evolução mensal -->
+        <section class="screen" data-screen="monthly">
+          <header>
+            <h1 class="screen-title">Captação mensal</h1>
+            <p class="screen-subtitle">Últimos 6 meses</p>
+          </header>
+          <div class="chart-card">
+            <div class="bars" data-slot="monthly"></div>
+          </div>
+        </section>
+
+        <!-- Tela 3: destaques -->
+        <section class="screen" data-screen="ranking">
+          <header>
+            <h1 class="screen-title">Destaques do mês</h1>
+            <p class="screen-subtitle">Maiores variações</p>
+          </header>
+          <ol class="rank-list" data-slot="ranking"></ol>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span class="footer-updated" data-slot="updated">Aguardando dados…</span>
+        <span class="footer-status">
+          <span class="paused-badge">PAUSADO</span>
+          <span class="dots" data-slot="dots"></span>
+          <span data-slot="clock">--:--</span>
+        </span>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Ordem importa: config e dados antes da lógica -->
+  <script src="js/config.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/scale.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/rotation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
