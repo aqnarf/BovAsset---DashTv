@@ -7,10 +7,12 @@ window.DASH = window.DASH || {};
 DASH.config = {
   // URL do Google Sheets publicado como CSV (fase 1/4).
   // Enquanto for null, o painel usa os dados fixos de js/sample-data.js.
-  dataUrl: null,
+  // Planilha de teste (leitura por link). Trocar pela planilha real depois.
+  dataUrl: "https://docs.google.com/spreadsheets/d/1WvvEMOAN23TCGsk2px90FLOam6cHoAZL29Kc2_ZRO0Y/export?format=csv&gid=0",
 
   // Intervalo de atualização dos dados (ms). Sem recarregar a página.
-  refreshMs: 5 * 60 * 1000,
+  // 1 min durante os testes; voltar para 5 * 60 * 1000 em produção.
+  refreshMs: 60 * 1000,
 
   // Tempo de cada tela na rotação automática (ms). Roteiro: 20 a 30 s.
   screenMs: 25 * 1000,
