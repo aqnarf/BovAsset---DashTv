@@ -76,6 +76,7 @@
       onBusy: tickNext
     });
     initRefreshControls();
+    DASH.fullscreen.init();
 
     tickClock();
     setInterval(function () {

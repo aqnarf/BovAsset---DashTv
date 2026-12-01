@@ -26,6 +26,7 @@ Objetivo: provar que o painel roda sozinho por um dia sem travar, dormir ou apag
 - [ ] Desconecte o Wi-Fi por 5 min: o rodapé mostra "sem conexão" e o último valor continua na tela
 - [ ] Reconecte o Wi-Fi: o painel volta a atualizar sem intervenção
 - [ ] Apertar setas do controle pausa e troca a tela; sem input por 45 s, volta ao idle
+- [ ] Botão verde (ou F) entra e sai da tela cheia; o botão **⛶ Tela cheia** do rodapé faz o mesmo com OK
 - [ ] Nenhuma tela em branco ou cortada nas bordas
 
 **Critério de aprovação**
