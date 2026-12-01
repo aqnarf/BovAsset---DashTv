@@ -179,3 +179,7 @@
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
 }
+
+/* ---------- Diagnóstico de tecla (rodapé, some sozinho) ---------- */
+.last-key { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.last-key[hidden] { display: none; }
