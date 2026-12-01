@@ -8,7 +8,10 @@ Pré-requisito: a URL do painel já publicada e funcionando no celular (ver `GUI
 2. **Na TV, abra o Samsung Internet** (ícone na tela inicial ou em Aplicativos).
 3. **Digite a URL** com o controle ou pelo teclado virtual.
 4. **Salve como página inicial ou favorito.** Assim a TV abre o painel sozinha ao ligar.
-5. **Entre em tela cheia** pelo menu do navegador (geralmente o botão de tela cheia ou o ícone de expandir).
+5. **Entre em tela cheia.** Há duas formas:
+   - **Pelo painel (recomendado):** aperte o **botão verde** do controle (ou o botão **⛶ Tela cheia** no rodapé, com o foco nele e OK). O painel pede a tela cheia ao navegador. Para sair, aperte de novo.
+   - **Pelo navegador:** abra o menu do Samsung Browser (botão **⋮** ou **☰** no canto da barra, conforme a versão) e procure **Tela cheia** ou **Full screen**. Se o menu não tiver a opção, use o botão do painel.
+   - O nome exato dos menus varia com a versão do navegador. Se não achar, anote a versão e me avise.
 6. **Desligue o que apaga a tela.** Em *Configurações > Geral > Gerenciador do sistema* (o nome varia por modelo):
    - Desative o **desligamento automático** (Auto Power Off / Desligamento automático).
    - Desative a **economia de energia** (Eco Solution / Economia de energia). Se houver brilho automático, desative também.
@@ -27,7 +30,7 @@ Pré-requisito: a URL do painel já publicada e funcionando no celular (ver `GUI
 
 Use se o navegador cair, fechar ou não mantiver tela cheia durante o teste de 24 h.
 
-O app é uma página que só abre a URL do painel (`tv-app/`). Ele precisa ser instalado pelo modo desenvolvedor, porque não está na loja da Samsung.
+O app é uma página que só abre a URL do painel (`tv-app/`). Como roda como app da TV, ele ocupa a tela inteira, sem barra do navegador, então não precisa do passo de tela cheia. Ele precisa ser instalado pelo modo desenvolvedor, porque não está na loja da Samsung.
 
 ### Passo 1: preparar a URL no app
 
