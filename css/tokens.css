@@ -54,6 +54,8 @@
   --radius-md: 16px;
   --radius-lg: 24px;
   --border-width: 2px;
+  --focus-width: 4px;     /* anel de foco dos botões (navegação pelo controle) */
+  --focus-offset: 4px;
 
   /* ---------- Movimento ---------- */
   --transition-screen-out: 300ms;  /* tela que sai */
