@@ -11,7 +11,6 @@ html, body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-family);
-  cursor: none;               /* TV: sem ponteiro, sem hover */
   -webkit-font-smoothing: antialiased;
 }
 
@@ -234,3 +233,20 @@ html, body {
   font-weight: var(--font-weight-bold);
 }
 .is-paused .paused-badge { display: inline-block; }
+
+/* ---------- Cursor (Samsung Browser) ----------
+ * Aparece quando o mouse ou o controle se mexe e some após alguns segundos parado
+ * (ver js/cursor.js). Sem hover: o cursor só serve para apontar e clicar. */
+body.cursor-idle,
+body.cursor-idle * { cursor: none; }
+
+/* ---------- Foco visível (navegação pelo controle sem depender do cursor) ---------- */
+button:focus,
+[tabindex]:focus,
+a:focus {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: var(--focus-offset);
+}
+button:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible),
+a:focus:not(:focus-visible) { outline: none; }
