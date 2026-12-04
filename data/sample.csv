@@ -1,17 +1,85 @@
-tipo,id,rotulo,periodo,valor,anterior,formato,ordem,onde
-kpi,patrimonio,Patrimônio total,,12845300,12545000,currency,1,Tela 1 · Visão geral · card grande à esquerda (KPI principal)
-kpi,captacao,Captação no mês,,1320000,1180000,currency,2,Tela 1 · Visão geral · card pequeno nº 1 à direita
-kpi,rentab12m,Rentabilidade 12m,,0.137,0.143,percent,3,Tela 1 · Visão geral · card pequeno nº 2 à direita
-kpi,clientes,Clientes ativos,,482,482,number,4,Tela 1 · Visão geral · card pequeno nº 3 à direita
-serie,captacao_mensal,Captação mensal,2026-06,820000,,currency,1,"Tela 2 · Captação mensal · barra 1 (mês de ""periodo"")"
-serie,captacao_mensal,Captação mensal,2026-07,940000,,currency,2,"Tela 2 · Captação mensal · barra 2 (mês de ""periodo"")"
-serie,captacao_mensal,Captação mensal,2026-08,760000,,currency,3,"Tela 2 · Captação mensal · barra 3 (mês de ""periodo"")"
-serie,captacao_mensal,Captação mensal,2026-09,1105000,,currency,4,"Tela 2 · Captação mensal · barra 4 (mês de ""periodo"")"
-serie,captacao_mensal,Captação mensal,2026-10,1010000,,currency,5,"Tela 2 · Captação mensal · barra 5 (mês de ""periodo"")"
-serie,captacao_mensal,Captação mensal,2026-11,1320000,,currency,6,"Tela 2 · Captação mensal · barra 6 (mês de ""periodo"")"
-ranking,ativos,Ativo Alfa,,0.082,,percent,1,Tela 3 · Destaques do mês · linha 1
-ranking,ativos,Ativo Beta,,0.061,,percent,2,Tela 3 · Destaques do mês · linha 2
-ranking,ativos,Ativo Gama,,0.047,,percent,3,Tela 3 · Destaques do mês · linha 3
-ranking,ativos,Ativo Delta,,0.012,,percent,4,Tela 3 · Destaques do mês · linha 4
-ranking,ativos,Ativo Épsilon,,-0.019,,percent,5,Tela 3 · Destaques do mês · linha 5
-meta,atualizado_em,Última edição manual,,2026-11-30,,text,1,Não aparece em tela (informação auxiliar)
+tipo,id,rotulo,periodo,valor,anterior,formato,ordem,detalhe,onde
+kpi,capital_ativo,Capital ativo,,8450000,7600000,currency,1,Capital atualmente em operação,Tela 1 · Visão geral · card grande (principal)
+kpi,captacao_historica,Captação histórica,,14250000,,currency,2,Desde o início das atividades,Tela 1 · Visão geral · card 2
+kpi,rendimentos_distribuidos,Rendimentos distribuídos,,1320000,,currency,3,Histórico acumulado,Tela 1 · Visão geral · card 3
+kpi,investidores,Investidores ativos,,324,300,number,4,Base consolidada de investidores,Tela 1 · Visão geral · card 4
+indicador,captacao_mes,Captação no mês,,805000,,currency,1,,Tela 1 · Visão geral · faixa inferior 1
+indicador,captacao_ano,Captação no ano,,5200000,,currency,2,,Tela 1 · Visão geral · faixa inferior 2
+indicador,novos_investidores_mes,Novos investidores no mês,,24,,number+,3,,Tela 1 · Visão geral · faixa inferior 3
+indicador,crescimento_base_mes,Crescimento mensal da base,,0.08,,percent+,4,,Tela 1 · Visão geral · faixa inferior 4
+indicador,crescimento_base_ano,Crescimento anual da base,,0.884,,percent+,5,,Tela 1 · Visão geral · faixa inferior 5
+serie,capital_ativo,Evolução do capital ativo,2024-01,3000000,,currency,1,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-02,3400000,,currency,2,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-03,3800000,,currency,3,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-04,4200000,,currency,4,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-05,4600000,,currency,5,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-06,5000000,,currency,6,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-07,5400000,,currency,7,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-08,5900000,,currency,8,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-09,6400000,,currency,9,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-10,7000000,,currency,10,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-11,7600000,,currency,11,,Tela 2 · Evolução · gráfico grande
+serie,capital_ativo,Evolução do capital ativo,2024-12,8450000,,currency,12,,Tela 2 · Evolução · gráfico grande
+serie,investidores,Evolução da base de investidores,2024-01,200,,number,1,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-02,210,,number,2,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-03,220,,number,3,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-04,230,,number,4,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-05,240,,number,5,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-06,252,,number,6,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-07,263,,number,7,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-08,274,,number,8,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-09,284,,number,9,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-10,293,,number,10,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-11,300,,number,11,,Tela 2 · Evolução · gráfico superior direito
+serie,investidores,Evolução da base de investidores,2024-12,324,,number,12,,Tela 2 · Evolução · gráfico superior direito
+serie,rendimentos,Rendimentos distribuídos,2024-07,50000,,currency,1,,Tela 2 · Evolução · gráfico inferior direito
+serie,rendimentos,Rendimentos distribuídos,2024-08,70000,,currency,2,,Tela 2 · Evolução · gráfico inferior direito
+serie,rendimentos,Rendimentos distribuídos,2024-09,60000,,currency,3,,Tela 2 · Evolução · gráfico inferior direito
+serie,rendimentos,Rendimentos distribuídos,2024-10,80000,,currency,4,,Tela 2 · Evolução · gráfico inferior direito
+serie,rendimentos,Rendimentos distribuídos,2024-11,90000,,currency,5,,Tela 2 · Evolução · gráfico inferior direito
+serie,rendimentos,Rendimentos distribuídos,2024-12,110000,,currency,6,,Tela 2 · Evolução · gráfico inferior direito
+produto,BAGI,BAGI,,2850000,,currency,1,Capital Grãos,Tela 3 · Portfólio · linha 1 da tabela (detalhe = empresa)
+produto,BAPC,BAPC,,2300000,,currency,2,BovCapital,Tela 3 · Portfólio · linha 2 da tabela (detalhe = empresa)
+produto,BAIM,BAIM,,950000,,currency,3,BovCapital,Tela 3 · Portfólio · linha 3 da tabela (detalhe = empresa)
+produto,BAEN,BAEN,,850000,,currency,4,BovEnergy,Tela 3 · Portfólio · linha 4 da tabela (detalhe = empresa)
+produto,BAFZ,BAFZ,,650000,,currency,5,BovCapital,Tela 3 · Portfólio · linha 5 da tabela (detalhe = empresa)
+produto,BALG,BALG,,350000,,currency,6,BovAsset,Tela 3 · Portfólio · linha 6 da tabela (detalhe = empresa)
+produto,BovCoin,BovCoin,,500000,,currency,7,BovCapital,Tela 3 · Portfólio · linha 7 da tabela (detalhe = empresa)
+assessor,paulo_figueiredo,Paulo Figueiredo,clientes,85,,number,1,,Tela 4 · Assessoria · linha 1 · Clientes
+assessor,paulo_figueiredo,Paulo Figueiredo,mes,185000,,currency,1,,Tela 4 · Assessoria · linha 1 · Mês
+assessor,paulo_figueiredo,Paulo Figueiredo,ano,1200000,,currency,1,,Tela 4 · Assessoria · linha 1 · Ano
+assessor,paulo_figueiredo,Paulo Figueiredo,historico,2500000,,currency,1,,Tela 4 · Assessoria · linha 1 · Histórico
+assessor,thiago_santana,Thiago Santana,clientes,72,,number,2,,Tela 4 · Assessoria · linha 2 · Clientes
+assessor,thiago_santana,Thiago Santana,mes,165000,,currency,2,,Tela 4 · Assessoria · linha 2 · Mês
+assessor,thiago_santana,Thiago Santana,ano,1100000,,currency,2,,Tela 4 · Assessoria · linha 2 · Ano
+assessor,thiago_santana,Thiago Santana,historico,2150000,,currency,2,,Tela 4 · Assessoria · linha 2 · Histórico
+assessor,thiago_santos,Thiago Santos,clientes,61,,number,3,,Tela 4 · Assessoria · linha 3 · Clientes
+assessor,thiago_santos,Thiago Santos,mes,145000,,currency,3,,Tela 4 · Assessoria · linha 3 · Mês
+assessor,thiago_santos,Thiago Santos,ano,980000,,currency,3,,Tela 4 · Assessoria · linha 3 · Ano
+assessor,thiago_santos,Thiago Santos,historico,1850000,,currency,3,,Tela 4 · Assessoria · linha 3 · Histórico
+assessor,bianca_costa,Bianca Costa,clientes,42,,number,4,,Tela 4 · Assessoria · linha 4 · Clientes
+assessor,bianca_costa,Bianca Costa,mes,110000,,currency,4,,Tela 4 · Assessoria · linha 4 · Mês
+assessor,bianca_costa,Bianca Costa,ano,650000,,currency,4,,Tela 4 · Assessoria · linha 4 · Ano
+assessor,bianca_costa,Bianca Costa,historico,1200000,,currency,4,,Tela 4 · Assessoria · linha 4 · Histórico
+assessor,hanna_ferreira,Hanna Ferreira,clientes,26,,number,5,,Tela 4 · Assessoria · linha 5 · Clientes
+assessor,hanna_ferreira,Hanna Ferreira,mes,80000,,currency,5,,Tela 4 · Assessoria · linha 5 · Mês
+assessor,hanna_ferreira,Hanna Ferreira,ano,420000,,currency,5,,Tela 4 · Assessoria · linha 5 · Ano
+assessor,hanna_ferreira,Hanna Ferreira,historico,750000,,currency,5,,Tela 4 · Assessoria · linha 5 · Histórico
+assessor,assessoria_externa,Assessoria Externa,clientes,38,,number,6,,Tela 4 · Assessoria · linha 6 · Clientes
+assessor,assessoria_externa,Assessoria Externa,mes,120000,,currency,6,,Tela 4 · Assessoria · linha 6 · Mês
+assessor,assessoria_externa,Assessoria Externa,ano,850000,,currency,6,,Tela 4 · Assessoria · linha 6 · Ano
+assessor,assessoria_externa,Assessoria Externa,historico,1450000,,currency,6,,Tela 4 · Assessoria · linha 6 · Histórico
+presenca,ufs,Unidades federativas,,12,,number,1,de 27,Tela 5 · Base de investidores · número 1
+presenca,municipios,Municípios atendidos,,48,,number,2,,Tela 5 · Base de investidores · número 2
+presenca,regioes,Regiões alcançadas,,5,,number,3,de 5,Tela 5 · Base de investidores · número 3
+regiao,nordeste,Nordeste,,0.58,,percent,1,,Tela 5 · Base de investidores · distribuição por região · barra 1
+regiao,sudeste,Sudeste,,0.24,,percent,2,,Tela 5 · Base de investidores · distribuição por região · barra 2
+regiao,centro_oeste,Centro-Oeste,,0.09,,percent,3,,Tela 5 · Base de investidores · distribuição por região · barra 3
+regiao,sul,Sul,,0.06,,percent,4,,Tela 5 · Base de investidores · distribuição por região · barra 4
+regiao,norte,Norte,,0.03,,percent,5,,Tela 5 · Base de investidores · distribuição por região · barra 5
+perfil,ate_10k,Até 10 mil,,0.18,,percent,1,,Tela 5 · Base de investidores · perfil da carteira · barra 1
+perfil,10k_30k,10–30 mil,,0.32,,percent,2,,Tela 5 · Base de investidores · perfil da carteira · barra 2
+perfil,30k_50k,30–50 mil,,0.24,,percent,3,,Tela 5 · Base de investidores · perfil da carteira · barra 3
+perfil,50k_100k,50–100 mil,,0.16,,percent,4,,Tela 5 · Base de investidores · perfil da carteira · barra 4
+perfil,acima_100k,> 100 mil,,0.1,,percent,5,,Tela 5 · Base de investidores · perfil da carteira · barra 5
+meta,atualizado_em,Posição dos dados,,2025-01-21 10:24,,text,1,,Todas as telas · canto superior direito

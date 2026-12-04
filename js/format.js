@@ -7,8 +7,9 @@ DASH.format = (function () {
   const cfg = DASH.config;
 
   function currency(v) {
-    // Valores grandes abreviados para leitura a distância: R$ 12,8 mi
-    if (Math.abs(v) >= 1e6) return "R$ " + number(v / 1e6, 1) + " mi";
+    // Valores grandes abreviados para leitura a distância: R$ 8,45 mi / R$ 805 mil
+    if (Math.abs(v) >= 1e9) return "R$ " + number(v / 1e9, 2) + " bi";
+    if (Math.abs(v) >= 1e6) return "R$ " + number(v / 1e6, Math.abs(v) < 1e8 ? 2 : 1) + " mi";
     if (Math.abs(v) >= 1e3) return "R$ " + number(v / 1e3, 0) + " mil";
     return v.toLocaleString(cfg.locale, { style: "currency", currency: cfg.currency });
   }

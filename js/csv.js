@@ -1,6 +1,6 @@
 /*
  * PARSER DE CSV + CONVERSÃO PARA O MODELO DO PAINEL
- * Esquema oficial: docs/fonte-de-dados.md (tipo,id,rotulo,periodo,valor,anterior,formato,ordem).
+ * Esquema oficial: docs/fonte-de-dados.md (tipo,id,rotulo,periodo,valor,anterior,formato,ordem,detalhe).
  * Exemplo: data/sample.csv. Aceita aspas, vírgulas em campo, separador , ou ;.
  */
 window.DASH = window.DASH || {};
@@ -37,8 +37,9 @@ DASH.csv = (function () {
   function toNumber(s) {
     s = String(s == null ? "" : s).trim().replace(/[R$\s%]/g, "");
     if (s === "") return NaN;
-    // Esquema oficial usa ponto decimal. Tolera "1.234,56" e "1234,56" por segurança.
+    // Aceita ponto decimal (esquema oficial) e o formato pt-BR do Sheets: "1.234,56", "0,58".
     if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, ""); // "1.320.000"
     return Number(s);
   }
 
@@ -46,12 +47,28 @@ DASH.csv = (function () {
   const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
   function periodoLabel(p) {
     const m = /^(\d{4})-(\d{1,2})/.exec(p || "");
-    return m && MESES[Number(m[2]) - 1] ? MESES[Number(m[2]) - 1] : (p || "");
+    if (m && MESES[Number(m[2]) - 1]) return MESES[Number(m[2]) - 1];
+    const b = /^(\d{1,2})\/(\d{4})$/.exec(p || ""); // "11/2026"
+    return b && MESES[Number(b[1]) - 1] ? MESES[Number(b[1]) - 1] : (p || "");
   }
 
-  // Converte linhas (array de arrays) no formato de DASH.sampleData.
-  // Esquema: tipo,id,rotulo,periodo,valor,anterior,formato,ordem (docs/fonte-de-dados.md).
-  // Linha com valor inválido ou tipo desconhecido é descartada; só falha se não sobrar nenhum KPI.
+  // Data de "meta,atualizado_em": aceita "2025-01-21 10:24" e "21/01/2025 10:24:00" (Sheets pt-BR).
+  function parseDate(s) {
+    s = String(s || "").trim();
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(s);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+    return null;
+  }
+
+  // Colunas das linhas "assessor" (coluna periodo).
+  const ASSESSOR_COLS = ["clientes", "mes", "ano", "historico"];
+
+  // Converte linhas (array de arrays) no modelo do painel (mesmo formato de DASH.sampleData).
+  // Esquema e tipos: docs/fonte-de-dados.md.
+  // Linha com valor inválido ou tipo desconhecido é descartada. Blocos ausentes ficam vazios
+  // (o render mostra o exemplo naquele bloco, marcado como "exemplo").
   function toModel(rows) {
     if (rows.length < 2) throw new Error("CSV vazio");
     const head = rows[0].map(h => h.trim().toLowerCase());
@@ -62,41 +79,60 @@ DASH.csv = (function () {
       const o = { _i: i };
       head.forEach((h, c) => { o[h] = (r[c] || "").trim(); });
       o.tipo = o.tipo.toLowerCase();
+      o.detalhe = o.detalhe || "";
       o.v = toNumber(o.valor);
-      o.ordem = isNaN(Number(o.ordem)) || o.ordem === "" ? 1e9 : Number(o.ordem);
+      o.ordem = isNaN(toNumber(o.ordem)) ? 1e9 : toNumber(o.ordem);
       return o;
     }).filter(o => !isNaN(o.v) || o.tipo === "meta");
 
     const byOrder = (a, b) => a.ordem - b.ordem || a._i - b._i;
     const of = t => items.filter(o => o.tipo === t).sort(byOrder);
-
-    const model = { kpis: [], monthly: [], ranking: [], monthlyId: "", rankingId: "", meta: {} };
-    of("kpi").forEach(o => {
+    const card = o => {
       const prev = toNumber(o.anterior);
-      model.kpis.push({
-        id: o.id, label: o.rotulo, value: o.v, format: o.formato || "number",
-        delta: !isNaN(prev) && prev !== 0 ? (o.v - prev) / Math.abs(prev) : 0
-      });
-    });
-    // Primeira série encontrada alimenta o gráfico mensal.
-    const series = of("serie");
-    if (series.length) {
-      const first = series[0].id;
-      model.monthlyId = first;
-      series.filter(o => o.id === first)
-        .forEach(o => model.monthly.push({ label: periodoLabel(o.periodo), value: o.v }));
-    }
-    const rank = of("ranking");
-    if (rank.length) {
-      const first = rank[0].id;
-      model.rankingId = first;
-      rank.filter(o => o.id === first).forEach(o => model.ranking.push({ name: o.rotulo, value: o.v }));
-    }
-    of("meta").forEach(o => { model.meta[o.id] = o.valor; });
+      return {
+        id: o.id, label: o.rotulo, value: o.v, format: o.formato || "number", hint: o.detalhe,
+        delta: !isNaN(prev) && prev !== 0 ? (o.v - prev) / Math.abs(prev) : null
+      };
+    };
+    const simple = o => ({ id: o.id, label: o.rotulo, value: o.v, detail: o.detalhe, format: o.formato || "number" });
 
-    if (!model.kpis.length) throw new Error("Nenhum KPI válido no CSV");
+    const model = {
+      kpis: of("kpi").map(card),
+      indicadores: of("indicador").map(card),
+      series: {},
+      produtos: of("produto").map(o => ({ code: o.rotulo || o.id, company: o.detalhe || "—", value: o.v })),
+      assessores: [],
+      presenca: of("presenca").map(simple),
+      regioes: of("regiao").map(simple),
+      perfil: of("perfil").map(simple),
+      meta: {},
+      updatedAt: null
+    };
+
+    of("serie").forEach(o => {
+      const s = model.series[o.id] || (model.series[o.id] = { id: o.id, label: o.rotulo, format: o.formato || "number", points: [] });
+      s.points.push({ label: periodoLabel(o.periodo), value: o.v });
+    });
+
+    // Assessores: uma linha por assessor e coluna (periodo = clientes | mes | ano | historico).
+    const byId = {};
+    of("assessor").forEach(o => {
+      let a = byId[o.id];
+      if (!a) { a = byId[o.id] = { id: o.id, name: o.rotulo, ordem: o.ordem }; model.assessores.push(a); }
+      const col = (o.periodo || "").toLowerCase().replace("ê", "e").replace("ó", "o");
+      if (ASSESSOR_COLS.indexOf(col) >= 0) a[col] = o.v;
+      a.ordem = Math.min(a.ordem, o.ordem);
+    });
+    model.assessores.sort((a, b) => a.ordem - b.ordem);
+
+    of("meta").forEach(o => { model.meta[o.id] = o.valor; });
+    if (model.meta.atualizado_em) model.updatedAt = parseDate(model.meta.atualizado_em);
+
+    const filled = model.kpis.length + model.indicadores.length + Object.keys(model.series).length +
+      model.produtos.length + model.assessores.length + model.regioes.length + model.perfil.length;
+    if (!filled) throw new Error("Nenhum dado válido no CSV");
     return model;
   }
 
-  return { parse: parse, toNumber: toNumber, toModel: toModel };
+  return { parse: parse, toNumber: toNumber, toModel: toModel, parseDate: parseDate };
 })();
