@@ -7,11 +7,14 @@
   var LOCALE = (DASH.config && DASH.config.locale) || "pt-BR";
   function num(v, d) { return v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
-  // Compacto para eixos e rótulos: 1,3 mi / 820 mil / 482
+  // Até "d" casas, sem zeros à direita: 2,5 / 8,45 / 10
+  function numMax(v, d) { return v.toLocaleString(LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: d }); }
+
+  // Compacto para eixos e rótulos: 8,45 mi / 820 mil / 482
   F.compact = function (v) {
     var a = Math.abs(v);
-    if (a >= 1e9) return num(v / 1e9, Math.abs(v / 1e9) < 100 ? 1 : 0) + " bi";
-    if (a >= 1e6) return num(v / 1e6, Math.abs(v / 1e6) < 100 ? 1 : 0) + " mi";
+    if (a >= 1e9) return numMax(v / 1e9, a < 1e10 ? 2 : 1) + " bi";
+    if (a >= 1e6) return numMax(v / 1e6, a < 1e7 ? 2 : 1) + " mi";
     if (a >= 1e4) return num(v / 1e3, 0) + " mil";
     return num(v, 0);
   };
@@ -33,11 +36,23 @@
   };
 
   // value() tolerante: "—" para vazio/NaN e suporte a formato "text" da planilha
+  // Formato terminado em "+" (ex.: "percent+", "number+") mostra o sinal: +8,0% / +24
   var baseValue = F.value;
   F.value = function (v, format) {
     if (format === "text") return v == null ? "—" : String(v);
     if (v === null || v === undefined || isNaN(v)) return "—";
+    format = format || "number";
+    if (format.charAt(format.length - 1) === "+") {
+      var out = baseValue(Math.abs(v), format.slice(0, -1));
+      return (v > 0 ? "+" : v < 0 ? "−" : "") + out;
+    }
     return baseValue(v, format);
+  };
+
+  // "Posição de 21 jan 2025 · 10:24"
+  var MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  F.dateLong = function (date) {
+    return date.getDate() + " " + MES[date.getMonth()] + " " + date.getFullYear() + " · " + F.time(date);
   };
 })(window.DASH);
 
@@ -183,7 +198,7 @@ window.DASH = window.DASH || {};
   /* ======================================================================
    * Gráfico de linha ou barras (uma série)
    * opts: { type: "line" | "bar", format, reference: { value, label } | "average",
-   *         title, subtitle }
+   *         title, subtitle, highlight: "last" (padrão) | "max", yAxis: true | false }
    * data: [{ label, value }]
    * O último ponto é o "agora": destacado e com rótulo direto (sem hover na TV).
    * ==================================================================== */
@@ -236,7 +251,8 @@ window.DASH = window.DASH || {};
     s.setAttribute("width", W);
     s.setAttribute("height", H);
 
-    var padL = cssPx(this.root, "--chart-pad-left", 112);
+    var showY = o.yAxis !== false;
+    var padL = showY ? cssPx(this.root, "--chart-pad-left", 112) : cssPx(this.root, "--chart-pad-right", 24);
     var padB = cssPx(this.root, "--chart-pad-bottom", 56);
     var padT = cssPx(this.root, "--chart-pad-top", 64);
     var padR = cssPx(this.root, "--chart-pad-right", 24);
@@ -260,18 +276,29 @@ window.DASH = window.DASH || {};
     var grid = svg("g", {}, "chart-grid");
     dom.ticks.forEach(function (t) {
       var yy = Math.round(y(t)) + 0.5;
-      grid.appendChild(svg("line", { x1: x0, x2: x1, y1: yy, y2: yy }, t === 0 || t === dom.min ? "chart-baseline" : "chart-gridline"));
+      var isBase = t === 0 || t === dom.min;
+      if (!showY && !isBase) return;
+      grid.appendChild(svg("line", { x1: x0, x2: x1, y1: yy, y2: yy }, isBase ? "chart-baseline" : "chart-gridline"));
+      if (!showY) return;
       var lab = svg("text", { x: x0 - 16, y: yy, "text-anchor": "end", "dominant-baseline": "middle" }, "chart-axis-label");
       lab.textContent = F.axis(t, o.format);
       grid.appendChild(lab);
     });
     s.appendChild(grid);
 
+    // Ponto em destaque: o último ("agora") ou o maior (categorias, ex.: faixas de aplicação)
+    var hi = data.length - 1;
+    if (o.highlight === "max") values.forEach(function (v, i) { if (v > values[hi]) hi = i; });
+
     // Eixo X
+    // Sem espaço para todos os rótulos (ex.: 12 meses num gráfico pequeno): mostra um sim,
+    // um não, sempre incluindo o último.
+    var every = band < cssPx(this.root, "--chart-min-label-band", 56) ? 2 : 1;
     var xa = svg("g", {}, "chart-x");
     data.forEach(function (d, i) {
+      if ((data.length - 1 - i) % every) return;
       var t = svg("text", { x: xc(i), y: H - 8, "text-anchor": "middle" },
-        "chart-axis-label" + (i === data.length - 1 ? " is-current" : ""));
+        "chart-axis-label" + (i === hi ? " is-current" : ""));
       t.textContent = d.label;
       xa.appendChild(t);
     });
@@ -290,9 +317,9 @@ window.DASH = window.DASH || {};
         // Barra com cantos arredondados só na ponta do dado, ancorada na base.
         var p = "M" + x + "," + bot + "V" + (top + rr) + "Q" + x + "," + top + " " + (x + rr) + "," + top +
           "H" + (x + bw - rr) + "Q" + (x + bw) + "," + top + " " + (x + bw) + "," + (top + rr) + "V" + bot + "Z";
-        marks.appendChild(svg("path", { d: p }, "chart-bar" + (i === last ? " is-current" : "")));
+        marks.appendChild(svg("path", { d: p }, "chart-bar" + (i === hi ? " is-current" : "")));
         var t = svg("text", { x: xc(i), y: top - 14, "text-anchor": "middle" },
-          "chart-value-label" + (i === last ? " is-current" : ""));
+          "chart-value-label" + (i === hi ? " is-current" : ""));
         t.textContent = F.axis(d.value, o.format);
         labels.appendChild(t);
       });
@@ -401,5 +428,106 @@ window.DASH = window.DASH || {};
     this.root.classList.toggle("is-paused", !!on);
   };
 
-  DASH.ui = { Delta: Delta, KpiCard: KpiCard, Chart: Chart, Sparkline: Sparkline, Footer: Footer };
+
+  /* ======================================================================
+   * Lista de barras horizontais (ex.: distribuição por região)
+   * items: [{ label, value, sub }]   opts: { format, max }
+   * A barra é proporcional ao maior valor (ou a opts.max). O maior item fica em destaque.
+   * ==================================================================== */
+  function BarList(container) {
+    this.root = container;
+    this.root.classList.add("barlist");
+  }
+
+  BarList.prototype.update = function (items, opts) {
+    opts = opts || {};
+    var r = this.root;
+    while (r.firstChild) r.removeChild(r.firstChild);
+    var max = opts.max || Math.max.apply(null, items.map(function (d) { return d.value; }).concat([0])) || 1;
+    var top = 0;
+    items.forEach(function (d, i) { if (d.value > items[top].value) top = i; });
+    items.forEach(function (d, i) {
+      var row = el("div", "barlist-row" + (i === top ? " is-top" : ""));
+      var name = el("div", "barlist-label", d.label);
+      var track = el("div", "barlist-track");
+      var fill = el("div", "barlist-fill" + (d.cat ? " cat-" + d.cat : ""));
+      fill.style.width = Math.max(0, Math.min(1, d.value / max)) * 100 + "%";
+      track.appendChild(fill);
+      var val = el("div", "barlist-value", F.value(d.value, opts.format));
+      if (d.sub) val.appendChild(el("span", "barlist-sub", d.sub));
+      row.appendChild(name); row.appendChild(track); row.appendChild(val);
+      r.appendChild(row);
+    });
+  };
+
+  /* ======================================================================
+   * Barra empilhada 100% (parte do todo) + legenda
+   * items: [{ label, value }]   opts: { format }
+   * ==================================================================== */
+  function StackBar(container) {
+    this.root = container;
+    this.root.classList.add("stackbar");
+    this.bar = el("div", "stackbar-bar");
+    this.legend = el("div", "stackbar-legend");
+    this.root.appendChild(this.bar);
+    this.root.appendChild(this.legend);
+  }
+
+  StackBar.prototype.update = function (items, opts) {
+    opts = opts || {};
+    var b = this.bar, l = this.legend;
+    while (b.firstChild) b.removeChild(b.firstChild);
+    while (l.firstChild) l.removeChild(l.firstChild);
+    var total = items.reduce(function (a, d) { return a + d.value; }, 0) || 1;
+    items.forEach(function (d, i) {
+      var cat = " cat-" + ((i % 6) + 1);
+      var seg = el("div", "stackbar-seg" + cat);
+      seg.style.width = d.value / total * 100 + "%";
+      b.appendChild(seg);
+      var item = el("div", "stackbar-item");
+      var head = el("div", "stackbar-name");
+      head.appendChild(el("span", "swatch" + cat));
+      head.appendChild(document.createTextNode(d.label));
+      item.appendChild(head);
+      item.appendChild(el("div", "stackbar-value", F.value(d.value, opts.format)));
+      item.appendChild(el("div", "stackbar-share", F.percent(d.value / total)));
+      l.appendChild(item);
+    });
+  };
+
+  /* ======================================================================
+   * Tabela simples
+   * columns: [{ key, label, format, cls }]   rows: [objeto]   total: objeto | null
+   * Coluna com cls "is-focus" é a leitura principal (ex.: o mês corrente).
+   * ==================================================================== */
+  function Table(container, columns) {
+    this.root = container;
+    this.columns = columns;
+    this.root.classList.add("dtable");
+  }
+
+  Table.prototype.update = function (rows, total) {
+    var cols = this.columns, r = this.root;
+    while (r.firstChild) r.removeChild(r.firstChild);
+    function line(cls, cellFn) {
+      var tr = el("div", "dtable-row " + cls);
+      cols.forEach(function (c) { tr.appendChild(cellFn(c)); });
+      r.appendChild(tr);
+    }
+    function cell(c, v) {
+      var td = el("div", "dtable-cell " + (c.cls || "") + (c.format && c.format !== "text" ? " is-num" : ""));
+      if (c.render) c.render(td, v); else td.textContent = c.format ? F.value(v, c.format) : (v == null ? "—" : v);
+      return td;
+    }
+    line("dtable-head", function (c) { return el("div", "dtable-cell " + (c.cls || "") + (c.format && c.format !== "text" ? " is-num" : ""), c.label); });
+    rows.forEach(function (row) { line("", function (c) { return cell(c, row[c.key]); }); });
+    // Total: coluna sem valor fica vazia (o rótulo da 1ª coluna pode ocupar o espaço).
+    if (total) line("dtable-total", function (c) {
+      if (total[c.key] === undefined) return el("div", "dtable-cell");
+      return cell({ key: c.key, format: c.format, cls: c.cls }, total[c.key]);
+    });
+  };
+
+  DASH.ui = { Delta: Delta, KpiCard: KpiCard, Chart: Chart, Sparkline: Sparkline, Footer: Footer,
+             BarList: BarList, StackBar: StackBar, Table: Table };
 })(window.DASH);
