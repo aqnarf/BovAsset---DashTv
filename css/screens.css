@@ -235,3 +235,56 @@
 
 .indicator-strip.is-sample::before { top: calc(-1 * var(--space-2)); }
 .kpi-card--hero .kpi-value { font-size: var(--font-size-hero-value); }
+
+/* ---------- Badge "atualizado" (item que mudou na última leitura da planilha) ----------
+ * Em cards fica no canto superior direito; em linhas de tabela/lista, ao lado do nome. */
+.upd-badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-updated);
+  color: var(--color-bg);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  vertical-align: middle;
+  white-space: nowrap;
+  animation: upd-in 400ms ease-out;
+}
+.kpi-card > .upd-badge,
+.stat > .upd-badge,
+.chart-card > .upd-badge,
+.panel > .upd-badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  margin: 0;
+  z-index: 4;
+}
+.kpi-card.is-updated,
+.stat.is-updated,
+.chart-card.is-updated,
+.panel.is-updated { border-color: var(--color-updated); }
+.stat, .chart-card { position: relative; }
+.dtable-row.is-updated .dtable-cell { overflow: visible; }
+@keyframes upd-in {
+  0%   { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* Badge sobre a barra (portfólio por modelo, regiões): não disputa espaço com nome e valor */
+.dtable-cell.is-bar, .barlist-track { position: relative; overflow: visible; }
+.is-updated .mini-track { visibility: hidden; }
+.dtable-cell.is-bar .upd-badge,
+.barlist-track .upd-badge {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin: 0;
+  transform: translateY(-50%);
+  animation: none;
+}
+.stackbar-name { flex-wrap: wrap; row-gap: var(--space-1); }
+.stackbar-name .upd-badge { margin-left: 0; }
+.stackbar-value { white-space: nowrap; }
+.kpi-label .upd-badge { margin: var(--space-1) 0 0 0; }

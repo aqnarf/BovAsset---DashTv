@@ -98,5 +98,6 @@
   --bar-h:               28px;   /* espessura das barras horizontais */
   --stackbar-h:          56px;
   --avatar-size:         52px;
+  --color-updated:       #3ddc84; /* badge "atualizado" e borda do item que mudou */
   --font-size-hero-value: 128px; /* número principal da visão geral (cabe "R$ 99,99 mi") */
 }

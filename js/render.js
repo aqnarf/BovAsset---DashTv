@@ -32,6 +32,45 @@ DASH.render = (function () {
   }
   function block(name) { return document.querySelector("[data-block=" + name + "]"); }
 
+  // ---------- Badge "atualizado" ----------
+  // Cada item tem uma chave (ex.: "kpi:capital_ativo") e uma impressão do que mostra.
+  // Se a impressão mudar entre duas leituras da planilha, o item ganha a badge
+  // "atualizado" por cfg.updatedBadgeMs. A 1ª leitura e a troca exemplo <-> planilha não marcam.
+  const seen = {};      // chave -> impressão da última leitura
+  const until = {};     // chave -> Date.now() em que a badge some
+  let tracking = false; // só compara depois da 1ª leitura da mesma fonte
+  let source = null;
+
+  function mark(node, key, value, target) {
+    if (!node) return;
+    const fp = JSON.stringify(value);
+    if (tracking && key in seen && seen[key] !== fp) until[key] = Date.now() + (cfg.updatedBadgeMs || 30000);
+    seen[key] = fp;
+    node.setAttribute("data-upd", key);
+    showBadge(node, until[key] > Date.now(), target);
+  }
+
+  function showBadge(node, on, target) {
+    let b = node.querySelector(".upd-badge");
+    if (on && !b) {
+      b = document.createElement("span");
+      b.className = "upd-badge";
+      b.textContent = "atualizado";
+      (target || node).appendChild(b);
+    } else if (!on && b) {
+      b.parentNode.removeChild(b);
+    }
+    node.classList.toggle("is-updated", on);
+  }
+
+  // Tira as badges vencidas (os itens não são redesenhados entre leituras).
+  setInterval(function () {
+    const now = Date.now();
+    Array.prototype.forEach.call(document.querySelectorAll(".is-updated[data-upd]"), function (n) {
+      if (!(until[n.getAttribute("data-upd")] > now)) showBadge(n, false);
+    });
+  }, 1000);
+
   // ---------- Tela 1: KPIs ----------
   let kpiCards = [], kpiKey = "";
   function kpis(list, series) {
@@ -60,6 +99,7 @@ DASH.render = (function () {
         spark: i === 0 && s ? s.points.map(function (p) { return p.value; }) : null
       });
       kpiCards[i].root.setAttribute("data-field", "kpi · " + k.id + " · ordem " + (i + 1));
+      mark(kpiCards[i].root, "kpi:" + k.id, [k.label, k.value, k.delta, k.hint], kpiCards[i].label);
     });
   }
 
@@ -83,6 +123,7 @@ DASH.render = (function () {
     list.forEach(function (k, i) {
       indCards[i].update({ id: k.id, label: k.label, value: k.value, format: k.format, delta: null, hint: k.hint });
       indCards[i].root.setAttribute("data-field", "indicador · " + k.id + " · ordem " + (i + 1));
+      mark(indCards[i].root, "indicador:" + k.id, [k.label, k.value, k.hint], indCards[i].label);
     });
   }
 
@@ -123,6 +164,7 @@ DASH.render = (function () {
         title: s.label + (unit ? " · " + unit : ""),
         subtitle: c.type === "line" ? growthText(s.points) : (s.points.length + " meses")
       });
+      mark(b, "serie:" + c.id, s.points);
     });
   }
 
@@ -146,9 +188,10 @@ DASH.render = (function () {
     }
     const total = list.reduce(function (a, p) { return a + p.value; }, 0);
     const max = Math.max.apply(null, list.map(function (p) { return p.value; }).concat([1]));
-    prodTable.update(list.map(function (p) {
+    const prodRows = prodTable.update(list.map(function (p) {
       return { code: p.code, company: p.company, value: p.value, share: p.value / max };
     }), { code: "Consolidado", value: total });
+    list.forEach(function (p, i) { mark(prodRows[i], "produto:" + p.code, [p.company, p.value], prodRows[i].children[2]); });
 
     // Capital por empresa = soma dos modelos de cada empresa (maior primeiro).
     const byCo = {}, order = [];
@@ -157,7 +200,8 @@ DASH.render = (function () {
       byCo[p.company] += p.value;
     });
     order.sort(function (a, b) { return byCo[b] - byCo[a]; });
-    companyBar.update(order.map(function (c) { return { label: c, value: byCo[c] }; }), { format: "currency" });
+    const coItems = companyBar.update(order.map(function (c) { return { label: c, value: byCo[c] }; }), { format: "currency" });
+    order.forEach(function (c, i) { mark(coItems[i], "empresa:" + c, byCo[c], coItems[i].firstChild); });
 
     const sub = $("portfolio-sub");
     if (sub) sub.textContent = list.length + " modelos · " + order.length + " empresas · " + f.currency(total);
@@ -184,7 +228,8 @@ DASH.render = (function () {
       ]);
     }
     const sum = function (k) { return list.reduce(function (a, r) { return a + (r[k] || 0); }, 0); };
-    advTable.update(list, { name: "Consolidado", clientes: sum("clientes"), mes: sum("mes"), ano: sum("ano"), historico: sum("historico") });
+    const advRows = advTable.update(list, { name: "Consolidado", clientes: sum("clientes"), mes: sum("mes"), ano: sum("ano"), historico: sum("historico") });
+    list.forEach(function (a, i) { mark(advRows[i], "assessor:" + a.id, [a.name, a.clientes, a.mes, a.ano, a.historico], advRows[i].firstChild); });
   }
 
   // ---------- Tela 5: base de investidores ----------
@@ -198,11 +243,16 @@ DASH.render = (function () {
           (p.detail ? '<span class="stat-detail"> ' + esc(p.detail) + "</span>" : "") + "</div>" +
           '<div class="stat-label">' + esc(p.label) + "</div></div>";
       }).join("");
+      Array.prototype.forEach.call(st.children, function (n, i) {
+        const p = presenca[i];
+        mark(n, "presenca:" + p.id, [p.label, p.value, p.detail]);
+      });
     }
     const r = $("regioes");
     if (r) {
       if (!regionList) regionList = new DASH.ui.BarList(r);
-      regionList.update(regioes.map(function (x) { return { label: x.label, value: x.value }; }), { format: "percent" });
+      const rows = regionList.update(regioes.map(function (x) { return { label: x.label, value: x.value }; }), { format: "percent" });
+      regioes.forEach(function (x, i) { mark(rows[i], "regiao:" + x.id, [x.label, x.value], rows[i].children[1]); });
     }
     const p = $("perfil");
     if (p) {
@@ -210,6 +260,7 @@ DASH.render = (function () {
       profileChart.update(perfil.map(function (x) { return { label: x.label, value: x.value }; }),
         { type: "bar", format: "percent", highlight: "max", yAxis: false,
           subtitle: "Participação dos investidores por faixa de aplicação" });
+      mark(block("perfil"), "perfil", perfil.map(function (x) { return [x.label, x.value]; }));
     }
   }
 
@@ -239,11 +290,15 @@ DASH.render = (function () {
       footer.updated.textContent = s.loading ? "Carregando dados…" : "⚠ Sem conexão com a planilha";
       if (s.loading) footer.updated.className = "footer-updated";
     }
-    footer.setSource(s && s.sample ? "Dados de exemplo" : "");
+    footer.setSource(s && s.simulated ? "Simulação de atualização (?simular=1)" : s && s.sample ? "Dados de exemplo" : "");
   }
 
   function all(data) {
     usingSample = data === DASH.sampleData;
+    // Comparação só vale dentro da mesma fonte (planilha x exemplo): a 1ª leitura de cada uma só registra.
+    const src = usingSample || data.simulated ? "sample" : "sheet";
+    tracking = src === source;
+    source = src;
     kpis(pick(data, "kpis", block("kpis")), data.series && Object.keys(data.series).length ? data.series : DASH.sampleData.series);
     indicadores(pick(data, "indicadores", $("indicadores")));
     seriesAll(data);

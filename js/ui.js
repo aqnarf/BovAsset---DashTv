@@ -446,6 +446,7 @@ window.DASH = window.DASH || {};
     var max = opts.max || Math.max.apply(null, items.map(function (d) { return d.value; }).concat([0])) || 1;
     var top = 0;
     items.forEach(function (d, i) { if (d.value > items[top].value) top = i; });
+    var out = [];
     items.forEach(function (d, i) {
       var row = el("div", "barlist-row" + (i === top ? " is-top" : ""));
       var name = el("div", "barlist-label", d.label);
@@ -457,7 +458,9 @@ window.DASH = window.DASH || {};
       if (d.sub) val.appendChild(el("span", "barlist-sub", d.sub));
       row.appendChild(name); row.appendChild(track); row.appendChild(val);
       r.appendChild(row);
+      out.push(row);
     });
+    return out; // linhas na ordem dos itens (para marcar "atualizado")
   };
 
   /* ======================================================================
@@ -479,6 +482,7 @@ window.DASH = window.DASH || {};
     while (b.firstChild) b.removeChild(b.firstChild);
     while (l.firstChild) l.removeChild(l.firstChild);
     var total = items.reduce(function (a, d) { return a + d.value; }, 0) || 1;
+    var out = [];
     items.forEach(function (d, i) {
       var cat = " cat-" + ((i % 6) + 1);
       var seg = el("div", "stackbar-seg" + cat);
@@ -492,7 +496,9 @@ window.DASH = window.DASH || {};
       item.appendChild(el("div", "stackbar-value", F.value(d.value, opts.format)));
       item.appendChild(el("div", "stackbar-share", F.percent(d.value / total)));
       l.appendChild(item);
+      out.push(item);
     });
+    return out;
   };
 
   /* ======================================================================
@@ -513,6 +519,7 @@ window.DASH = window.DASH || {};
       var tr = el("div", "dtable-row " + cls);
       cols.forEach(function (c) { tr.appendChild(cellFn(c)); });
       r.appendChild(tr);
+      return tr;
     }
     function cell(c, v) {
       var td = el("div", "dtable-cell " + (c.cls || "") + (c.format && c.format !== "text" ? " is-num" : ""));
@@ -520,12 +527,13 @@ window.DASH = window.DASH || {};
       return td;
     }
     line("dtable-head", function (c) { return el("div", "dtable-cell " + (c.cls || "") + (c.format && c.format !== "text" ? " is-num" : ""), c.label); });
-    rows.forEach(function (row) { line("", function (c) { return cell(c, row[c.key]); }); });
+    var out = rows.map(function (row) { return line("", function (c) { return cell(c, row[c.key]); }); });
     // Total: coluna sem valor fica vazia (o rótulo da 1ª coluna pode ocupar o espaço).
     if (total) line("dtable-total", function (c) {
       if (total[c.key] === undefined) return el("div", "dtable-cell");
       return cell({ key: c.key, format: c.format, cls: c.cls }, total[c.key]);
     });
+    return out; // linhas de dados, sem cabeçalho e total
   };
 
   DASH.ui = { Delta: Delta, KpiCard: KpiCard, Chart: Chart, Sparkline: Sparkline, Footer: Footer,

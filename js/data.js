@@ -57,9 +57,29 @@ DASH.data = (function () {
     });
   }
 
+  // Demonstração da badge "atualizado" sem mexer na planilha: abra com ?simular=1.
+  // A cada atualização, um item dos dados de exemplo muda (alterna entre 3 telas).
+  const SIMULATE = !!cfg.simulate || /[?&]simular=1/.test(location.search);
+  let simStep = 0;
+  function simulated() {
+    const d = DASH.sampleData, n = ++simStep, copy = {};
+    for (const k in d) copy[k] = d[k];
+    copy.simulated = true;
+    const bump = function (list, i, field, delta) {
+      const out = list.slice();
+      out[i] = Object.assign({}, out[i]);
+      out[i][field] += delta;
+      return out;
+    };
+    copy.indicadores = bump(d.indicadores, 0, "value", 12000 * n);  // Tela 1: Captação no mês
+    if (n % 3 === 2) copy.produtos = bump(d.produtos, 0, "value", 50000 * n);    // Tela 3: BAGI
+    if (n % 3 === 0) copy.assessores = bump(d.assessores, 0, "mes", 5000 * n);   // Tela 4: 1º assessor
+    return copy;
+  }
+
   function fetchOnce() {
-    if (!cfg.dataUrl) {
-      succeed(DASH.sampleData);
+    if (!cfg.dataUrl || SIMULATE) {
+      succeed(SIMULATE && last ? simulated() : DASH.sampleData, SIMULATE);
       return Promise.resolve();
     }
     return tryUrls(candidateUrls(), 0)
@@ -77,11 +97,11 @@ DASH.data = (function () {
       });
   }
 
-  function succeed(data) {
+  function succeed(data, sample) {
     last = data;
     lastSuccessAt = new Date();
     onUpdate(last);
-    onStatus({ ok: true, lastSuccessAt: lastSuccessAt });
+    onStatus({ ok: true, lastSuccessAt: lastSuccessAt, simulated: !!sample });
   }
 
   // Agenda a próxima busca. Cada busca (automática ou forçada) reinicia o relógio,
@@ -115,7 +135,7 @@ DASH.data = (function () {
     onStatus = handlers.onStatus || onStatus;
     onBusy = handlers.onBusy || onBusy;
     // Mostra o exemplo já no boot; os dados reais substituem assim que chegarem.
-    if (cfg.dataUrl && !last) {
+    if (cfg.dataUrl && !SIMULATE && !last) {
       last = DASH.sampleData;
       onUpdate(last);
       onStatus({ ok: false, sample: true, loading: true, lastSuccessAt: null });

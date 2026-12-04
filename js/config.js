@@ -11,7 +11,11 @@ DASH.config = {
   dataUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT93E6IZciAqcDv31vBZG_mzlO0M4dxIjcwh5mWvCbzX-5UO6VJKDAIzLD33E0RmquetLJ1-N0smgdD/pub?output=csv",
 
   // Intervalo de atualização dos dados (ms). Sem recarregar a página.
-  refreshMs: 5 * 60 * 1000,
+  // TESTE: 1 min. Em produção, volte para 5 * 60 * 1000 (5 min).
+  refreshMs: 1 * 60 * 1000,
+
+  // Tempo que a badge "atualizado" fica no item cujo valor mudou na planilha (ms).
+  updatedBadgeMs: 30 * 1000,
 
   // Tempo de cada tela na rotação automática (ms). Roteiro: 20 a 30 s.
   screenMs: 25 * 1000,
