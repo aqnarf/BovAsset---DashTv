@@ -30,8 +30,13 @@ DASH.config = {
   // TESTE: 1 min. Em produção, volte para 5 * 60 * 1000 (5 min).
   refreshMs: 1 * 60 * 1000,
 
-  // Tempo que a badge "atualizado" fica no item cujo valor mudou na planilha (ms).
-  updatedBadgeMs: 30 * 1000,
+  // Item que mudou na planilha ganha a badge "atualizado" e a dash vai para a tela dele.
+  // A badge só some depois que a tela ficou visível por pelo menos este tempo (ms).
+  updatedSeenMs: 5 * 1000,
+
+  // Tela inicial (data-screen do index.html): onde a dash começa e para onde volta
+  // depois de mostrar as atualizações. Trocar quando existir a página geral.
+  homeScreen: "overview",
 
   // Tempo de cada tela na rotação automática (ms). Roteiro: 20 a 30 s.
   screenMs: 25 * 1000,

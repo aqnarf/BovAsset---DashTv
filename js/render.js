@@ -34,20 +34,35 @@ DASH.render = (function () {
 
   // ---------- Badge "atualizado" ----------
   // Cada item tem uma chave (ex.: "kpi:capital_ativo") e uma impressão do que mostra.
-  // Se a impressão mudar entre duas leituras da planilha, o item ganha a badge
-  // "atualizado" por cfg.updatedBadgeMs. A 1ª leitura e a troca exemplo <-> planilha não marcam.
+  // Se a impressão mudar entre duas leituras da planilha, o item ganha a badge "atualizado"
+  // e a tela dele entra na fila da rotação (js/rotation.js), na ordem em que a mudança surgiu.
+  // A badge só sai depois que a tela do item ficou visível por cfg.updatedSeenMs e foi trocada.
+  // A 1ª leitura e a troca exemplo <-> planilha não marcam.
   const seen = {};      // chave -> impressão da última leitura
-  const until = {};     // chave -> Date.now() em que a badge some
+  const pending = {};   // chave -> true enquanto a badge não foi vista
+  const shownAt = {};   // chave -> quando a tela do item ficou visível com a badge
+  let changedScreens = []; // telas com mudança nesta leitura, na ordem da tela
   let tracking = false; // só compara depois da 1ª leitura da mesma fonte
   let source = null;
+
+  function screenOf(node) {
+    const sc = node && node.closest(".screen");
+    return sc ? sc.getAttribute("data-screen") : null;
+  }
 
   function mark(node, key, value, target) {
     if (!node) return;
     const fp = JSON.stringify(value);
-    if (tracking && key in seen && seen[key] !== fp) until[key] = Date.now() + (cfg.updatedBadgeMs || 30000);
+    if (tracking && key in seen && seen[key] !== fp) {
+      pending[key] = true;
+      delete shownAt[key];
+      const sc = screenOf(node);
+      if (sc && changedScreens.indexOf(sc) < 0) changedScreens.push(sc);
+    }
     seen[key] = fp;
     node.setAttribute("data-upd", key);
-    showBadge(node, until[key] > Date.now(), target);
+    showBadge(node, !!pending[key], target);
+    if (pending[key] && node.closest(".screen.is-active") && !shownAt[key]) shownAt[key] = Date.now();
   }
 
   function showBadge(node, on, target) {
@@ -63,13 +78,36 @@ DASH.render = (function () {
     node.classList.toggle("is-updated", on);
   }
 
-  // Tira as badges vencidas (os itens não são redesenhados entre leituras).
-  setInterval(function () {
+  // Chamado pela rotação a cada troca de tela.
+  function onScreenChange(entering, leaving) {
     const now = Date.now();
+    const minSeen = cfg.updatedSeenMs || 5000;
+    if (leaving) {
+      Array.prototype.forEach.call(leaving.querySelectorAll(".is-updated[data-upd]"), function (n) {
+        const k = n.getAttribute("data-upd");
+        if (shownAt[k] && now - shownAt[k] >= minSeen) {
+          delete pending[k]; delete shownAt[k];
+          showBadge(n, false);
+        }
+      });
+    }
+    if (entering) {
+      Array.prototype.forEach.call(entering.querySelectorAll(".is-updated[data-upd]"), function (n) {
+        const k = n.getAttribute("data-upd");
+        if (!shownAt[k]) shownAt[k] = now;
+      });
+    }
+  }
+
+  // Telas que ainda têm badge (para a rotação não perder nenhuma)
+  function screensWithBadges() {
+    const out = [];
     Array.prototype.forEach.call(document.querySelectorAll(".is-updated[data-upd]"), function (n) {
-      if (!(until[n.getAttribute("data-upd")] > now)) showBadge(n, false);
+      const sc = screenOf(n);
+      if (sc && out.indexOf(sc) < 0) out.push(sc);
     });
-  }, 1000);
+    return out;
+  }
 
   // ---------- Tela 1: KPIs ----------
   let kpiCards = [], kpiKey = "";
@@ -299,6 +337,7 @@ DASH.render = (function () {
     const src = usingSample || data.simulated ? "sample" : "sheet";
     tracking = src === source;
     source = src;
+    changedScreens = [];
     kpis(pick(data, "kpis", block("kpis")), data.series && Object.keys(data.series).length ? data.series : DASH.sampleData.series);
     indicadores(pick(data, "indicadores", $("indicadores")));
     seriesAll(data);
@@ -307,6 +346,7 @@ DASH.render = (function () {
     assessores(pick(data, "assessores", block("assessores")));
     investidores(pick(data, "presenca", block("presenca")), pick(data, "regioes", block("regioes")), pick(data, "perfil", block("perfil")));
     asof(data);
+    if (changedScreens.length && DASH.rotation && DASH.rotation.enqueue) DASH.rotation.enqueue(changedScreens);
   }
 
   // Redesenha os gráficos se o tamanho do palco mudar, e ao entrar numa tela
@@ -317,5 +357,6 @@ DASH.render = (function () {
   }
   window.addEventListener("resize", redraw);
 
-  return { all: all, kpis: kpis, status: status, redraw: redraw };
+  return { all: all, kpis: kpis, status: status, redraw: redraw,
+           onScreenChange: onScreenChange, screensWithBadges: screensWithBadges };
 })();

@@ -1,9 +1,12 @@
 /*
  * ROTAÇÃO DE TELAS + CONTROLE REMOTO
  * - Idle: troca de tela a cada config.screenMs.
+ * - Atualização na planilha: as telas com itens alterados entram numa fila, na ordem
+ *   em que as mudanças surgiram. A dash vai direto para a 1ª da fila, passa por cada
+ *   uma (config.screenMs cada) e depois volta para a tela inicial (config.homeScreen).
  * - Setas esquerda/direita: pausam e trocam de tela.
  * - Enter (OK): pausa/retoma.
- * - Sem input por config.idleResumeMs: volta ao idle.
+ * - Pausado, sem input por config.idleResumeMs: volta ao idle. A fila espera a pausa acabar.
  */
 window.DASH = window.DASH || {};
 
@@ -24,32 +27,76 @@ DASH.rotation = (function () {
   let dots = [];
   let index = 0;
   let paused = false;
-  let rotateTimer = null;
+  let timer = null;
   let idleTimer = null;
+  let queue = [];          // nomes de tela (data-screen) com atualização para mostrar
+  let inUpdates = false;   // está passando pelas telas atualizadas
+
+  function indexOf(name) {
+    for (let i = 0; i < screens.length; i++) if (screens[i].getAttribute("data-screen") === name) return i;
+    return -1;
+  }
 
   function show(i) {
+    const prev = screens[index];
     index = (i + screens.length) % screens.length;
     screens.forEach(function (s, n) { s.classList.toggle("is-active", n === index); });
     dots.forEach(function (d, n) { d.classList.toggle("is-active", n === index); });
+    if (DASH.render && DASH.render.onScreenChange) {
+      DASH.render.onScreenChange(screens[index], prev !== screens[index] ? prev : null);
+    }
+  }
+
+  function home() {
+    const h = indexOf(cfg.homeScreen);
+    return h >= 0 ? h : 0;
+  }
+
+  // Próxima tela: a fila de atualizações tem prioridade; quando ela acaba, volta à inicial.
+  function step() {
+    // Itens marcados que ainda não foram vistos (ex.: chegaram enquanto pausado) voltam à fila.
+    if (!queue.length && DASH.render && DASH.render.screensWithBadges) {
+      DASH.render.screensWithBadges().forEach(function (sc) {
+        if (sc !== screens[index].getAttribute("data-screen") && queue.indexOf(sc) < 0) queue.push(sc);
+      });
+    }
+    if (queue.length) {
+      const i = indexOf(queue.shift());
+      inUpdates = true;
+      if (i >= 0) { show(i); return; }
+    }
+    if (inUpdates) { inUpdates = false; show(home()); return; }
+    show(index + 1);
   }
 
   function next() { show(index + 1); }
   function prev() { show(index - 1); }
 
-  function startRotation() {
-    stopRotation();
-    rotateTimer = setInterval(next, cfg.screenMs);
-  }
-
-  function stopRotation() {
-    if (rotateTimer) clearInterval(rotateTimer);
-    rotateTimer = null;
+  function schedule() {
+    clearTimeout(timer);
+    timer = paused ? null : setTimeout(function () { step(); schedule(); }, cfg.screenMs);
   }
 
   function setPaused(p) {
     paused = p;
     document.body.classList.toggle("is-paused", paused);
-    if (paused) stopRotation(); else startRotation();
+    if (paused) { clearTimeout(timer); timer = null; }
+    else if (queue.length) { step(); schedule(); } // ao retomar, mostra o que chegou durante a pausa
+    else schedule();
+  }
+
+  // Chamado pelo render quando uma leitura da planilha traz mudanças.
+  // names: telas com itens alterados, na ordem da tela; entram no fim da fila.
+  function enqueue(names) {
+    const current = screens[index] && screens[index].getAttribute("data-screen");
+    names.forEach(function (n) {
+      if (queue.indexOf(n) < 0 && !(n === current && inUpdates)) queue.push(n);
+    });
+    if (paused || !queue.length) return;
+    // Já passando por atualizações: a tela atual cumpre o tempo dela e a fila segue.
+    if (inUpdates) return;
+    step();
+    schedule();
   }
 
   // Qualquer input pausa e agenda o retorno ao idle.
@@ -75,8 +122,9 @@ DASH.rotation = (function () {
     dotsEl.innerHTML = screens.map(function () { return '<span class="dot"></span>'; }).join("");
     dots = Array.prototype.slice.call(dotsEl.children);
 
-    show(0);
-    startRotation();
+    index = home();
+    show(index);
+    schedule();
     document.addEventListener("keydown", onKey);
 
     // Tizen: registra as teclas extras do controle quando rodar como app (plano B).
@@ -89,5 +137,6 @@ DASH.rotation = (function () {
     } catch (err) { /* fora do Tizen */ }
   }
 
-  return { init: init, next: next, prev: prev, setPaused: setPaused };
+  return { init: init, next: next, prev: prev, setPaused: setPaused, enqueue: enqueue,
+           getQueue: function () { return queue.slice(); } };
 })();
