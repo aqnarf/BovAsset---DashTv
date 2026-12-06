@@ -288,3 +288,7 @@
 .stackbar-name .upd-badge { margin-left: 0; }
 .stackbar-value { white-space: nowrap; }
 .kpi-label .upd-badge { margin: var(--space-1) 0 0 0; }
+/* Relógio do topo: indicação do fuso, discreta, logo abaixo da data/hora */
+.asof { text-align: right; }
+.asof-time { display: block; }
+.asof-tz { display: block; font-size: var(--font-size-caption); line-height: 1.2; }

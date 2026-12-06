@@ -23,7 +23,14 @@
     const now = new Date();
     const d = f.brasilia(now); // campos getUTC* = horário de Brasília
     const ss = ("0" + d.getUTCSeconds()).slice(-2);
-    el.textContent = DIAS[d.getUTCDay()] + ", " + d.getUTCDate() + " " + MESES[d.getUTCMonth()] + " " +
+    if (!el.firstChild || !el.querySelector(".asof-tz")) {
+      el.textContent = "";
+      el.appendChild(document.createElement("span")).className = "asof-time";
+      const tz = el.appendChild(document.createElement("span"));
+      tz.className = "asof-tz";
+      tz.textContent = "Horário de Brasília";
+    }
+    el.firstChild.textContent = DIAS[d.getUTCDay()] + ", " + d.getUTCDate() + " " + MESES[d.getUTCMonth()] + " " +
       d.getUTCFullYear() + " · " + f.time(now) + ":" + ss;
     el.hidden = false;
   }
