@@ -10,6 +10,22 @@ DASH.config = {
   // Planilha publicada na web (Arquivo > Compartilhar > Publicar na web > CSV).
   dataUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT93E6IZciAqcDv31vBZG_mzlO0M4dxIjcwh5mWvCbzX-5UO6VJKDAIzLD33E0RmquetLJ1-N0smgdD/pub?output=csv",
 
+  // Planilha em abas (formato recomendado, ver docs/fonte-de-dados.md). Quando preenchido,
+  // substitui o dataUrl acima. A planilha precisa estar compartilhada como
+  // "Qualquer pessoa com o link: Leitor" para a TV conseguir ler.
+  sheetId: "1EV4nJITxbkmT5HLzlAxjR-hICE7IT8Ezi0TtcpsSV_E",
+  // Bloco do painel -> nome da aba (precisa ser idêntico ao da planilha)
+  sheetTabs: {
+    visao: "Visão geral",
+    evolucao: "Evolução mensal",
+    portfolio: "Portfólio",
+    assessoria: "Assessoria",
+    presenca: "Presença",
+    regioes: "Regiões",
+    perfil: "Perfil da carteira",
+    atualizacao: "Atualização"
+  },
+
   // Intervalo de atualização dos dados (ms). Sem recarregar a página.
   // TESTE: 1 min. Em produção, volte para 5 * 60 * 1000 (5 min).
   refreshMs: 1 * 60 * 1000,

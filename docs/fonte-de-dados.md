@@ -1,8 +1,34 @@
 # Fonte de dados
 
+## Formato recomendado: planilha em abas
+
+Planilha de teste: [Dash BovAsset - dados (teste)](https://docs.google.com/spreadsheets/d/1EV4nJITxbkmT5HLzlAxjR-hICE7IT8Ezi0TtcpsSV_E/edit). Ela precisa estar compartilhada como **Qualquer pessoa com o link: Leitor** para a TV ler. O id e os nomes das abas ficam em `js/config.js` (`sheetId`, `sheetTabs`).
+
+Uma aba por bloco, uma linha por item, cabeçalhos em português. A dash acha as colunas pelo nome do cabeçalho, então colunas extras (as cinza, calculadas) são ignoradas. A primeira coluna vazia encerra o item: linha sem nome não é lida.
+
+| Aba | Colunas | Tela |
+|---|---|---|
+| Instruções | texto (não é lida) | — |
+| Visão geral | Nome · Onde (`Card` ou `Faixa`) · Valor · Mês anterior · Formato · Descrição | 1 |
+| Evolução mensal | Mês (`AAAA-MM`) · Capital ativo (R$) · Investidores · Rendimentos distribuídos (R$) | 2 |
+| Portfólio | Modelo · Empresa · Capital ativo (R$) | 3 |
+| Assessoria | Assessor · Clientes · Captação no mês (R$) · Captação no ano (R$) · Captação histórica (R$) | 4 |
+| Presença | Indicador · Valor · Complemento | 5 |
+| Regiões | Região · Participação | 5 |
+| Perfil da carteira | Faixa de aplicação · Participação | 5 |
+| Atualização | Campo · Valor (linha `Data de referência`) | todas |
+
+Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `Percentual com sinal`. Valores podem estar formatados no Sheets (R$, %): a dash entende "R$ 8.450.000,00" e "58,0%". Cada aba é lida pelo endpoint `gviz` do Google (`/gviz/tq?tqx=out:csv&sheet=<aba>`). Aba que falhar mostra o exemplo naquele bloco, com a etiqueta "exemplo".
+
+## Formato antigo: uma aba em formato longo
+
+Continua funcionando quando `sheetId` está vazio e `dataUrl` aponta para um CSV publicado. Descrição abaixo.
+
 Uma única aba do Google Sheets, publicada como CSV, em **formato longo**: cada linha é um dado. Para acrescentar um KPI, um mês, um produto ou um assessor, basta incluir uma linha, sem mexer no código.
 
-Exemplo completo (os dados de demonstração do painel): [`data/sample.csv`](../data/sample.csv).
+Modelo da planilha em abas: [`data/planilha-modelo.xlsx`](../data/planilha-modelo.xlsx) (importar no Google Drive).
+
+Exemplo completo no formato antigo (os dados de demonstração do painel): [`data/sample.csv`](../data/sample.csv).
 Para montar a planilha de teste de uma vez: [`data/planilha-importar.csv`](../data/planilha-importar.csv) (separador `;` e vírgula decimal, pronto para o Sheets em português). Passo a passo no fim deste arquivo.
 
 ## Colunas

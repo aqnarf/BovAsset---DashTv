@@ -35,7 +35,7 @@ DASH.data = (function () {
     return urls.filter(function (u, i, a) { return u && a.indexOf(u) === i; });
   }
 
-  function fetchUrl(base) {
+  function fetchText(base) {
     const url = base + (base.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
@@ -45,8 +45,16 @@ DASH.data = (function () {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.text();
       })
-      .then(function (text) { return mapRows(parseCsv(text)); })
+      .then(function (text) {
+        // Aba inexistente ou planilha sem acesso: o gviz devolve uma página HTML, não CSV.
+        if (/^\s*</.test(text)) throw new Error("resposta não é CSV");
+        return text;
+      })
       .catch(function (e) { if (to) clearTimeout(to); throw e; });
+  }
+
+  function fetchUrl(base) {
+    return fetchText(base).then(function (text) { return mapRows(parseCsv(text)); });
   }
 
   function tryUrls(urls, i) {
@@ -77,12 +85,33 @@ DASH.data = (function () {
     return copy;
   }
 
+  // Planilha em abas: uma URL gviz por aba (cfg.sheetId + cfg.sheetTabs). Uma aba que falhar
+  // fica vazia (o painel mostra o exemplo naquele bloco); só falha se todas falharem.
+  function tabUrl(name) {
+    return "https://docs.google.com/spreadsheets/d/" + cfg.sheetId +
+      "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(name);
+  }
+  function fetchTabs() {
+    const keys = Object.keys(cfg.sheetTabs);
+    let ok = 0;
+    return Promise.all(keys.map(function (k) {
+      return fetchText(tabUrl(cfg.sheetTabs[k]))
+        .then(function (text) { ok++; return parseCsv(text); })
+        .catch(function (e) { console.warn("[dash] aba " + cfg.sheetTabs[k] + ":", e); return null; });
+    })).then(function (list) {
+      if (!ok) throw new Error("Nenhuma aba da planilha respondeu");
+      const tabs = {};
+      keys.forEach(function (k, i) { tabs[k] = list[i]; });
+      return DASH.csv.fromTabs(tabs);
+    });
+  }
+
   function fetchOnce() {
-    if (!cfg.dataUrl || SIMULATE) {
+    if ((!cfg.dataUrl && !cfg.sheetId) || SIMULATE) {
       succeed(SIMULATE && last ? simulated() : DASH.sampleData, SIMULATE);
       return Promise.resolve();
     }
-    return tryUrls(candidateUrls(), 0)
+    return (cfg.sheetId && cfg.sheetTabs ? fetchTabs() : tryUrls(candidateUrls(), 0))
       .then(function (data) { succeed(data); })
       .catch(function (err) {
         console.warn("[dash] falha ao buscar dados:", err);
@@ -135,7 +164,7 @@ DASH.data = (function () {
     onStatus = handlers.onStatus || onStatus;
     onBusy = handlers.onBusy || onBusy;
     // Mostra o exemplo já no boot; os dados reais substituem assim que chegarem.
-    if (cfg.dataUrl && !SIMULATE && !last) {
+    if ((cfg.dataUrl || cfg.sheetId) && !SIMULATE && !last) {
       last = DASH.sampleData;
       onUpdate(last);
       onStatus({ ok: false, sample: true, loading: true, lastSuccessAt: null });

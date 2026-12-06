@@ -35,11 +35,16 @@ DASH.csv = (function () {
   }
 
   function toNumber(s) {
-    s = String(s == null ? "" : s).trim().replace(/[R$\s%]/g, "");
+    s = String(s == null ? "" : s).trim();
+    // Célula formatada como % no Sheets sai "58%" ou "58,0%": vira 0,58.
+    const pct = /%$/.test(s);
+    const money = /R\$/.test(s); // "R$ 805.000": ponto é separador de milhar
+    s = s.replace(/[R$\s%\u00a0]/g, "");
+    if (pct) { const n = toNumber(s); return isNaN(n) ? n : n / 100; }
     if (s === "") return NaN;
     // Aceita ponto decimal (esquema oficial) e o formato pt-BR do Sheets: "1.234,56", "0,58".
     if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
-    else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, ""); // "1.320.000"
+    else if (money || (s.match(/\./g) || []).length > 1) s = s.replace(/\./g, ""); // "1.320.000"
     return Number(s);
   }
 
@@ -48,8 +53,10 @@ DASH.csv = (function () {
   function periodoLabel(p) {
     const m = /^(\d{4})-(\d{1,2})/.exec(p || "");
     if (m && MESES[Number(m[2]) - 1]) return MESES[Number(m[2]) - 1];
-    const b = /^(\d{1,2})\/(\d{4})$/.exec(p || ""); // "11/2026"
-    return b && MESES[Number(b[1]) - 1] ? MESES[Number(b[1]) - 1] : (p || "");
+    const b = /^(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})/.exec(p || ""); // "11/2026" ou "01/11/2026" (data)
+    if (b && MESES[Number(b[1]) - 1]) return MESES[Number(b[1]) - 1];
+    const n = /^(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)/i.exec(p || ""); // "nov/2026"
+    return n ? n[1].charAt(0).toUpperCase() + n[1].slice(1).toLowerCase() : (p || "");
   }
 
   // Data de "meta,atualizado_em": aceita "2025-01-21 10:24" e "21/01/2025 10:24:00" (Sheets pt-BR).
@@ -134,5 +141,125 @@ DASH.csv = (function () {
     return model;
   }
 
-  return { parse: parse, toNumber: toNumber, toModel: toModel, parseDate: parseDate };
+  /* ======================================================================
+   * PLANILHA EM ABAS (formato recomendado; ver docs/fonte-de-dados.md)
+   * Uma aba por bloco, com cabeçalhos em português e uma linha por item.
+   * As colunas são achadas pelo nome do cabeçalho (sem acento, sem "(R$)"),
+   * então a ordem das colunas e colunas extras (ex.: conferências) não atrapalham.
+   * ==================================================================== */
+  function norm(h) {
+    return String(h || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function slug(s) { return norm(s).replace(/ /g, "_"); }
+
+  // rows (array de arrays) -> [{ cabeçalho normalizado: texto }], só linhas com a 1ª coluna preenchida
+  function records(rows) {
+    if (!rows || rows.length < 2) return [];
+    const head = rows[0].map(norm);
+    return rows.slice(1).map(r => {
+      const o = {};
+      head.forEach((h, c) => { if (h && !(h in o)) o[h] = (r[c] || "").trim(); });
+      o._first = (r[0] || "").trim();
+      return o;
+    }).filter(o => o._first !== "");
+  }
+  // Primeira coluna cujo nome começa com um dos prefixos
+  function col(o, prefixes) {
+    for (const k in o) if (prefixes.some(p => k.indexOf(p) === 0)) return o[k];
+    return "";
+  }
+
+  const FORMATOS = {
+    "moeda": "currency", "currency": "currency", "r": "currency",
+    "numero": "number", "number": "number",
+    "percentual": "percent", "percent": "percent", "porcentagem": "percent",
+    "numero com sinal": "number+", "number+": "number+",
+    "percentual com sinal": "percent+", "percent+": "percent+",
+    "texto": "text", "text": "text"
+  };
+  function formato(s, fallback) {
+    const raw = String(s || "").trim().toLowerCase();
+    if (FORMATOS[raw]) return FORMATOS[raw];
+    return FORMATOS[norm(s)] || fallback || "number";
+  }
+
+  // Séries da aba de evolução: cabeçalho -> id usado pelo painel
+  const SERIES_COLS = [
+    { id: "capital_ativo", prefix: "capital", label: "Evolução do capital ativo", format: "currency" },
+    { id: "investidores", prefix: "investidor", label: "Evolução da base de investidores", format: "number" },
+    { id: "rendimentos", prefix: "rendimento", label: "Rendimentos distribuídos", format: "currency" }
+  ];
+
+  // tabs: { visao, evolucao, portfolio, assessoria, presenca, regioes, perfil, atualizacao } -> rows
+  function fromTabs(tabs) {
+    const model = { kpis: [], indicadores: [], series: {}, produtos: [], assessores: [],
+      presenca: [], regioes: [], perfil: [], meta: {}, updatedAt: null };
+
+    records(tabs.visao).forEach(o => {
+      const v = toNumber(col(o, ["valor"]));
+      if (isNaN(v)) return;
+      const prev = toNumber(col(o, ["mes anterior", "anterior"]));
+      const item = {
+        id: slug(o._first), label: o._first, value: v,
+        format: formato(col(o, ["formato"]), "number"),
+        hint: col(o, ["descricao", "detalhe"]),
+        delta: !isNaN(prev) && prev !== 0 ? (v - prev) / Math.abs(prev) : null
+      };
+      (/^faixa|^indicador|^pequen/.test(norm(col(o, ["onde", "posicao", "tipo"]))) ? model.indicadores : model.kpis).push(item);
+    });
+
+    const evo = records(tabs.evolucao);
+    if (evo.length) {
+      const headKeys = Object.keys(evo[0]);
+      SERIES_COLS.forEach(sc => {
+        const key = headKeys.filter(k => k.indexOf(sc.prefix) === 0)[0];
+        if (!key) return;
+        const pts = [];
+        evo.forEach(o => {
+          const v = toNumber(o[key]);
+          if (!isNaN(v)) pts.push({ label: periodoLabel(o._first), value: v });
+        });
+        if (pts.length) model.series[sc.id] = { id: sc.id, label: sc.label, format: sc.format, points: pts };
+      });
+    }
+
+    records(tabs.portfolio).forEach(o => {
+      const v = toNumber(col(o, ["capital", "valor"]));
+      if (!isNaN(v)) model.produtos.push({ code: o._first, company: col(o, ["empresa"]) || "—", value: v });
+    });
+
+    records(tabs.assessoria).forEach(o => {
+      const n = k => { const v = toNumber(col(o, k)); return isNaN(v) ? 0 : v; };
+      model.assessores.push({ id: slug(o._first), name: o._first,
+        clientes: n(["clientes"]), mes: n(["captacao no mes", "mes"]),
+        ano: n(["captacao no ano", "ano"]), historico: n(["captacao historica", "historico"]) });
+    });
+
+    records(tabs.presenca).forEach(o => {
+      const v = toNumber(col(o, ["valor", "quantidade"]));
+      if (!isNaN(v)) model.presenca.push({ id: slug(o._first), label: o._first, value: v,
+        detail: col(o, ["complemento", "detalhe"]), format: "number" });
+    });
+
+    [["regioes", "regioes"], ["perfil", "perfil"]].forEach(pair => {
+      records(tabs[pair[0]]).forEach(o => {
+        const v = toNumber(col(o, ["participacao", "percentual", "valor"]));
+        // Aceita 58% (célula em %), 0,58 ou 58 (número inteiro = pontos percentuais).
+        if (!isNaN(v)) model[pair[1]].push({ id: slug(o._first), label: o._first, value: v > 1 ? v / 100 : v, format: "percent" });
+      });
+    });
+
+    records(tabs.atualizacao).forEach(o => {
+      if (/referencia|atualiz/.test(norm(o._first))) model.meta.atualizado_em = col(o, ["valor", "data"]);
+    });
+    if (model.meta.atualizado_em) model.updatedAt = parseDate(model.meta.atualizado_em);
+
+    const filled = model.kpis.length + model.indicadores.length + Object.keys(model.series).length +
+      model.produtos.length + model.assessores.length + model.regioes.length + model.perfil.length;
+    if (!filled) throw new Error("Nenhum dado válido nas abas da planilha");
+    return model;
+  }
+
+  return { parse: parse, toNumber: toNumber, toModel: toModel, parseDate: parseDate, fromTabs: fromTabs };
 })();
