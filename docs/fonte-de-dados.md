@@ -16,7 +16,7 @@ Uma aba por bloco, uma linha por item, cabeçalhos em português. A dash acha as
 | Presença | Indicador · Valor · Complemento | 5 |
 | Regiões | Região · Participação | 5 |
 | Perfil da carteira | Faixa de aplicação · Participação | 5 |
-| Atualização | Campo · Valor (linha `Data de referência`) | todas |
+| Atualização | Campo · Valor (não é mais exibida: o topo mostra a data e a hora do dia, ao vivo) | — |
 
 Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `Percentual com sinal`. Valores podem estar formatados no Sheets (R$, %): a dash entende "R$ 8.450.000,00" e "58,0%". Cada aba é lida pelo endpoint `gviz` do Google (`/gviz/tq?tqx=out:csv&sheet=<aba>`). Aba que falhar mostra o exemplo naquele bloco, com a etiqueta "exemplo".
 

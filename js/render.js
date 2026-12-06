@@ -302,16 +302,6 @@ DASH.render = (function () {
     }
   }
 
-  // ---------- Data de referência ----------
-  function asof(data) {
-    const el = $("asof");
-    if (!el) return;
-    const d = data.updatedAt;
-    const raw = data.meta && data.meta.atualizado_em;
-    el.textContent = d ? "Posição de " + f.dateLong(d) : (raw ? "Posição de " + raw : "");
-    el.hidden = !el.textContent;
-  }
-
   // ---------- Rodapé ----------
   let footer = null;
   function status(s) {
@@ -345,7 +335,6 @@ DASH.render = (function () {
     pick(data, "produtos", block("empresas"));
     assessores(pick(data, "assessores", block("assessores")));
     investidores(pick(data, "presenca", block("presenca")), pick(data, "regioes", block("regioes")), pick(data, "perfil", block("perfil")));
-    asof(data);
     if (changedScreens.length && DASH.rotation && DASH.rotation.enqueue) DASH.rotation.enqueue(changedScreens);
   }
 

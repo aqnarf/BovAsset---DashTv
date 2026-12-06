@@ -12,9 +12,18 @@
     DASH.render.status(status);
   }
 
+  // Data do dia e hora ao vivo, no canto superior direito de todas as telas.
+  // (Substitui o relógio do rodapé e a antiga "data de referência" da planilha.)
+  const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   function tickClock() {
-    const el = document.querySelector("[data-slot=clock]");
-    if (el) el.textContent = f.time(new Date());
+    const el = document.querySelector("[data-slot=asof]");
+    if (!el) return;
+    const d = new Date();
+    const ss = ("0" + d.getSeconds()).slice(-2);
+    el.textContent = DIAS[d.getDay()] + ", " + d.getDate() + " " + MESES[d.getMonth()] + " " +
+      d.getFullYear() + " · " + f.time(d) + ":" + ss;
+    el.hidden = false;
   }
 
   // ---------- Contador e atualização forçada ----------
@@ -79,8 +88,8 @@
     DASH.fullscreen.init();
 
     tickClock();
+    setInterval(tickClock, 1000);
     setInterval(function () {
-      tickClock();
       updateFooter(lastStatus); // reavalia "desatualizado" com o passar do tempo
     }, 15 * 1000);
 
