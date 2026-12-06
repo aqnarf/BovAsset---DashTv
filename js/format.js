@@ -7,8 +7,9 @@ DASH.format = (function () {
   const cfg = DASH.config;
 
   function currency(v) {
-    // Valores grandes abreviados para leitura a distância: R$ 12,8 mi
-    if (Math.abs(v) >= 1e6) return "R$ " + number(v / 1e6, 1) + " mi";
+    // Valores grandes abreviados para leitura a distância: R$ 8,45 mi / R$ 805 mil
+    if (Math.abs(v) >= 1e9) return "R$ " + number(v / 1e9, 2) + " bi";
+    if (Math.abs(v) >= 1e6) return "R$ " + number(v / 1e6, Math.abs(v) < 1e8 ? 2 : 1) + " mi";
     if (Math.abs(v) >= 1e3) return "R$ " + number(v / 1e3, 0) + " mil";
     return v.toLocaleString(cfg.locale, { style: "currency", currency: cfg.currency });
   }
@@ -36,12 +37,20 @@ DASH.format = (function () {
     return number(v);
   }
 
+  // Horário de Brasília (UTC−3, sem horário de verão desde 2019), independente do fuso
+  // configurado na TV. Devolve um Date cujos campos getUTC* são a hora de Brasília.
+  const BRT_OFFSET_MS = -3 * 60 * 60 * 1000;
+  function brasilia(date) {
+    return new Date((date ? date.getTime() : Date.now()) + BRT_OFFSET_MS);
+  }
+
   function time(date) {
-    const hh = String(date.getHours()).padStart(2, "0");
-    const mm = String(date.getMinutes()).padStart(2, "0");
+    const b = brasilia(date);
+    const hh = String(b.getUTCHours()).padStart(2, "0");
+    const mm = String(b.getUTCMinutes()).padStart(2, "0");
     return hh + ":" + mm;
   }
 
   return { currency: currency, number: number, percent: percent,
-           signedPercent: signedPercent, value: value, time: time };
+           signedPercent: signedPercent, value: value, time: time, brasilia: brasilia };
 })();

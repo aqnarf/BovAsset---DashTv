@@ -80,4 +80,24 @@
   --chart-pad-right:     24px;
   --chart-pad-top:       72px;     /* espaço do rótulo do valor atual */
   --chart-pad-bottom:    56px;     /* espaço dos rótulos do eixo X */
+
+  /* ---------- Telas de conteúdo (portfólio, assessoria, base) ---------- */
+  /* Paleta categórica (empresas). Distinguível no fundo escuro; a 1ª é a cor da marca. */
+  --color-cat-1: #4cc2ff;
+  --color-cat-2: #3fd0b0;
+  --color-cat-3: #b59cff;
+  --color-cat-4: #f5b85a;
+  --color-cat-5: #ff7eb6;
+  --color-cat-6: #8a97a6;
+
+  --font-size-kpi-sm:    72px;   /* cards menores da visão geral */
+  --font-size-kpi-xs:    52px;   /* faixa de indicadores */
+  --font-size-table:     34px;   /* linhas das tabelas */
+  --font-size-stat:      120px;  /* números de presença nacional */
+  --table-row-h:         76px;
+  --bar-h:               28px;   /* espessura das barras horizontais */
+  --stackbar-h:          56px;
+  --avatar-size:         52px;
+  --color-updated:       #3ddc84; /* badge "atualizado" e borda do item que mudou */
+  --font-size-hero-value: 128px; /* número principal da visão geral (cabe "R$ 99,99 mi") */
 }

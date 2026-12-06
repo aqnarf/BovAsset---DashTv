@@ -1,6 +1,6 @@
 /*
  * PARSER DE CSV + CONVERSÃO PARA O MODELO DO PAINEL
- * Esquema oficial: docs/fonte-de-dados.md (tipo,id,rotulo,periodo,valor,anterior,formato,ordem).
+ * Esquema oficial: docs/fonte-de-dados.md (tipo,id,rotulo,periodo,valor,anterior,formato,ordem,detalhe).
  * Exemplo: data/sample.csv. Aceita aspas, vírgulas em campo, separador , ou ;.
  */
 window.DASH = window.DASH || {};
@@ -35,10 +35,16 @@ DASH.csv = (function () {
   }
 
   function toNumber(s) {
-    s = String(s == null ? "" : s).trim().replace(/[R$\s%]/g, "");
+    s = String(s == null ? "" : s).trim();
+    // Célula formatada como % no Sheets sai "58%" ou "58,0%": vira 0,58.
+    const pct = /%$/.test(s);
+    const money = /R\$/.test(s); // "R$ 805.000": ponto é separador de milhar
+    s = s.replace(/[R$\s%\u00a0]/g, "");
+    if (pct) { const n = toNumber(s); return isNaN(n) ? n : n / 100; }
     if (s === "") return NaN;
-    // Esquema oficial usa ponto decimal. Tolera "1.234,56" e "1234,56" por segurança.
+    // Aceita ponto decimal (esquema oficial) e o formato pt-BR do Sheets: "1.234,56", "0,58".
     if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (money || (s.match(/\./g) || []).length > 1) s = s.replace(/\./g, ""); // "1.320.000"
     return Number(s);
   }
 
@@ -46,12 +52,30 @@ DASH.csv = (function () {
   const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
   function periodoLabel(p) {
     const m = /^(\d{4})-(\d{1,2})/.exec(p || "");
-    return m && MESES[Number(m[2]) - 1] ? MESES[Number(m[2]) - 1] : (p || "");
+    if (m && MESES[Number(m[2]) - 1]) return MESES[Number(m[2]) - 1];
+    const b = /^(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})/.exec(p || ""); // "11/2026" ou "01/11/2026" (data)
+    if (b && MESES[Number(b[1]) - 1]) return MESES[Number(b[1]) - 1];
+    const n = /^(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)/i.exec(p || ""); // "nov/2026"
+    return n ? n[1].charAt(0).toUpperCase() + n[1].slice(1).toLowerCase() : (p || "");
   }
 
-  // Converte linhas (array de arrays) no formato de DASH.sampleData.
-  // Esquema: tipo,id,rotulo,periodo,valor,anterior,formato,ordem (docs/fonte-de-dados.md).
-  // Linha com valor inválido ou tipo desconhecido é descartada; só falha se não sobrar nenhum KPI.
+  // Data de "meta,atualizado_em": aceita "2025-01-21 10:24" e "21/01/2025 10:24:00" (Sheets pt-BR).
+  function parseDate(s) {
+    s = String(s || "").trim();
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(s);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+    return null;
+  }
+
+  // Colunas das linhas "assessor" (coluna periodo).
+  const ASSESSOR_COLS = ["clientes", "mes", "ano", "historico"];
+
+  // Converte linhas (array de arrays) no modelo do painel (mesmo formato de DASH.sampleData).
+  // Esquema e tipos: docs/fonte-de-dados.md.
+  // Linha com valor inválido ou tipo desconhecido é descartada. Blocos ausentes ficam vazios
+  // (o render mostra o exemplo naquele bloco, marcado como "exemplo").
   function toModel(rows) {
     if (rows.length < 2) throw new Error("CSV vazio");
     const head = rows[0].map(h => h.trim().toLowerCase());
@@ -62,41 +86,180 @@ DASH.csv = (function () {
       const o = { _i: i };
       head.forEach((h, c) => { o[h] = (r[c] || "").trim(); });
       o.tipo = o.tipo.toLowerCase();
+      o.detalhe = o.detalhe || "";
       o.v = toNumber(o.valor);
-      o.ordem = isNaN(Number(o.ordem)) || o.ordem === "" ? 1e9 : Number(o.ordem);
+      o.ordem = isNaN(toNumber(o.ordem)) ? 1e9 : toNumber(o.ordem);
       return o;
     }).filter(o => !isNaN(o.v) || o.tipo === "meta");
 
     const byOrder = (a, b) => a.ordem - b.ordem || a._i - b._i;
     const of = t => items.filter(o => o.tipo === t).sort(byOrder);
-
-    const model = { kpis: [], monthly: [], ranking: [], monthlyId: "", rankingId: "", meta: {} };
-    of("kpi").forEach(o => {
+    const card = o => {
       const prev = toNumber(o.anterior);
-      model.kpis.push({
-        id: o.id, label: o.rotulo, value: o.v, format: o.formato || "number",
-        delta: !isNaN(prev) && prev !== 0 ? (o.v - prev) / Math.abs(prev) : 0
-      });
-    });
-    // Primeira série encontrada alimenta o gráfico mensal.
-    const series = of("serie");
-    if (series.length) {
-      const first = series[0].id;
-      model.monthlyId = first;
-      series.filter(o => o.id === first)
-        .forEach(o => model.monthly.push({ label: periodoLabel(o.periodo), value: o.v }));
-    }
-    const rank = of("ranking");
-    if (rank.length) {
-      const first = rank[0].id;
-      model.rankingId = first;
-      rank.filter(o => o.id === first).forEach(o => model.ranking.push({ name: o.rotulo, value: o.v }));
-    }
-    of("meta").forEach(o => { model.meta[o.id] = o.valor; });
+      return {
+        id: o.id, label: o.rotulo, value: o.v, format: o.formato || "number", hint: o.detalhe,
+        delta: !isNaN(prev) && prev !== 0 ? (o.v - prev) / Math.abs(prev) : null
+      };
+    };
+    const simple = o => ({ id: o.id, label: o.rotulo, value: o.v, detail: o.detalhe, format: o.formato || "number" });
 
-    if (!model.kpis.length) throw new Error("Nenhum KPI válido no CSV");
+    const model = {
+      kpis: of("kpi").map(card),
+      indicadores: of("indicador").map(card),
+      series: {},
+      produtos: of("produto").map(o => ({ code: o.rotulo || o.id, company: o.detalhe || "—", value: o.v })),
+      assessores: [],
+      presenca: of("presenca").map(simple),
+      regioes: of("regiao").map(simple),
+      perfil: of("perfil").map(simple),
+      meta: {},
+      updatedAt: null
+    };
+
+    of("serie").forEach(o => {
+      const s = model.series[o.id] || (model.series[o.id] = { id: o.id, label: o.rotulo, format: o.formato || "number", points: [] });
+      s.points.push({ label: periodoLabel(o.periodo), value: o.v });
+    });
+
+    // Assessores: uma linha por assessor e coluna (periodo = clientes | mes | ano | historico).
+    const byId = {};
+    of("assessor").forEach(o => {
+      let a = byId[o.id];
+      if (!a) { a = byId[o.id] = { id: o.id, name: o.rotulo, ordem: o.ordem }; model.assessores.push(a); }
+      const col = (o.periodo || "").toLowerCase().replace("ê", "e").replace("ó", "o");
+      if (ASSESSOR_COLS.indexOf(col) >= 0) a[col] = o.v;
+      a.ordem = Math.min(a.ordem, o.ordem);
+    });
+    model.assessores.sort((a, b) => a.ordem - b.ordem);
+
+    of("meta").forEach(o => { model.meta[o.id] = o.valor; });
+    if (model.meta.atualizado_em) model.updatedAt = parseDate(model.meta.atualizado_em);
+
+    const filled = model.kpis.length + model.indicadores.length + Object.keys(model.series).length +
+      model.produtos.length + model.assessores.length + model.regioes.length + model.perfil.length;
+    if (!filled) throw new Error("Nenhum dado válido no CSV");
     return model;
   }
 
-  return { parse: parse, toNumber: toNumber, toModel: toModel };
+  /* ======================================================================
+   * PLANILHA EM ABAS (formato recomendado; ver docs/fonte-de-dados.md)
+   * Uma aba por bloco, com cabeçalhos em português e uma linha por item.
+   * As colunas são achadas pelo nome do cabeçalho (sem acento, sem "(R$)"),
+   * então a ordem das colunas e colunas extras (ex.: conferências) não atrapalham.
+   * ==================================================================== */
+  function norm(h) {
+    return String(h || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function slug(s) { return norm(s).replace(/ /g, "_"); }
+
+  // rows (array de arrays) -> [{ cabeçalho normalizado: texto }], só linhas com a 1ª coluna preenchida
+  function records(rows) {
+    if (!rows || rows.length < 2) return [];
+    const head = rows[0].map(norm);
+    return rows.slice(1).map(r => {
+      const o = {};
+      head.forEach((h, c) => { if (h && !(h in o)) o[h] = (r[c] || "").trim(); });
+      o._first = (r[0] || "").trim();
+      return o;
+    }).filter(o => o._first !== "");
+  }
+  // Primeira coluna cujo nome começa com um dos prefixos
+  function col(o, prefixes) {
+    for (const k in o) if (prefixes.some(p => k.indexOf(p) === 0)) return o[k];
+    return "";
+  }
+
+  const FORMATOS = {
+    "moeda": "currency", "currency": "currency", "r": "currency",
+    "numero": "number", "number": "number",
+    "percentual": "percent", "percent": "percent", "porcentagem": "percent",
+    "numero com sinal": "number+", "number+": "number+",
+    "percentual com sinal": "percent+", "percent+": "percent+",
+    "texto": "text", "text": "text"
+  };
+  function formato(s, fallback) {
+    const raw = String(s || "").trim().toLowerCase();
+    if (FORMATOS[raw]) return FORMATOS[raw];
+    return FORMATOS[norm(s)] || fallback || "number";
+  }
+
+  // Séries da aba de evolução: cabeçalho -> id usado pelo painel
+  const SERIES_COLS = [
+    { id: "capital_ativo", prefix: "capital", label: "Evolução do capital ativo", format: "currency" },
+    { id: "investidores", prefix: "investidor", label: "Evolução da base de investidores", format: "number" },
+    { id: "rendimentos", prefix: "rendimento", label: "Rendimentos distribuídos", format: "currency" }
+  ];
+
+  // tabs: { visao, evolucao, portfolio, assessoria, presenca, regioes, perfil, atualizacao } -> rows
+  function fromTabs(tabs) {
+    const model = { kpis: [], indicadores: [], series: {}, produtos: [], assessores: [],
+      presenca: [], regioes: [], perfil: [], meta: {}, updatedAt: null };
+
+    records(tabs.visao).forEach(o => {
+      const v = toNumber(col(o, ["valor"]));
+      if (isNaN(v)) return;
+      const prev = toNumber(col(o, ["mes anterior", "anterior"]));
+      const item = {
+        id: slug(o._first), label: o._first, value: v,
+        format: formato(col(o, ["formato"]), "number"),
+        hint: col(o, ["descricao", "detalhe"]),
+        delta: !isNaN(prev) && prev !== 0 ? (v - prev) / Math.abs(prev) : null
+      };
+      (/^faixa|^indicador|^pequen/.test(norm(col(o, ["onde", "posicao", "tipo"]))) ? model.indicadores : model.kpis).push(item);
+    });
+
+    const evo = records(tabs.evolucao);
+    if (evo.length) {
+      const headKeys = Object.keys(evo[0]);
+      SERIES_COLS.forEach(sc => {
+        const key = headKeys.filter(k => k.indexOf(sc.prefix) === 0)[0];
+        if (!key) return;
+        const pts = [];
+        evo.forEach(o => {
+          const v = toNumber(o[key]);
+          if (!isNaN(v)) pts.push({ label: periodoLabel(o._first), value: v });
+        });
+        if (pts.length) model.series[sc.id] = { id: sc.id, label: sc.label, format: sc.format, points: pts };
+      });
+    }
+
+    records(tabs.portfolio).forEach(o => {
+      const v = toNumber(col(o, ["capital", "valor"]));
+      if (!isNaN(v)) model.produtos.push({ code: o._first, company: col(o, ["empresa"]) || "—", value: v });
+    });
+
+    records(tabs.assessoria).forEach(o => {
+      const n = k => { const v = toNumber(col(o, k)); return isNaN(v) ? 0 : v; };
+      model.assessores.push({ id: slug(o._first), name: o._first,
+        clientes: n(["clientes"]), mes: n(["captacao no mes", "mes"]),
+        ano: n(["captacao no ano", "ano"]), historico: n(["captacao historica", "historico"]) });
+    });
+
+    records(tabs.presenca).forEach(o => {
+      const v = toNumber(col(o, ["valor", "quantidade"]));
+      if (!isNaN(v)) model.presenca.push({ id: slug(o._first), label: o._first, value: v,
+        detail: col(o, ["complemento", "detalhe"]), format: "number" });
+    });
+
+    [["regioes", "regioes"], ["perfil", "perfil"]].forEach(pair => {
+      records(tabs[pair[0]]).forEach(o => {
+        const v = toNumber(col(o, ["participacao", "percentual", "valor"]));
+        // Aceita 58% (célula em %), 0,58 ou 58 (número inteiro = pontos percentuais).
+        if (!isNaN(v)) model[pair[1]].push({ id: slug(o._first), label: o._first, value: v > 1 ? v / 100 : v, format: "percent" });
+      });
+    });
+
+    records(tabs.atualizacao).forEach(o => {
+      if (/referencia|atualiz/.test(norm(o._first))) model.meta.atualizado_em = col(o, ["valor", "data"]);
+    });
+    if (model.meta.atualizado_em) model.updatedAt = parseDate(model.meta.atualizado_em);
+
+    const filled = model.kpis.length + model.indicadores.length + Object.keys(model.series).length +
+      model.produtos.length + model.assessores.length + model.regioes.length + model.perfil.length;
+    if (!filled) throw new Error("Nenhum dado válido nas abas da planilha");
+    return model;
+  }
+
+  return { parse: parse, toNumber: toNumber, toModel: toModel, parseDate: parseDate, fromTabs: fromTabs };
 })();

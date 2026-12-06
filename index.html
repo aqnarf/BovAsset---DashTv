@@ -3,42 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dash BovCapital</title>
+  <title>BovAsset Intelligence</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/screens.css">
 </head>
 <body>
   <div id="stage">
     <div class="safe-area">
 
       <main class="screens">
+        <!-- Data do dia e hora ao vivo (js/app.js), fixa em todas as telas -->
+        <div class="asof" data-slot="asof" hidden></div>
+
         <!-- Tela 1: KPIs -->
         <section class="screen" data-screen="overview">
-          <header>
+          <header class="screen-head">
             <h1 class="screen-title">Visão geral</h1>
           </header>
-          <div class="kpi-grid" data-slot="kpis"></div>
+          <div class="kpi-grid" data-block="kpis" data-slot="kpis"></div>
+          <div class="indicator-strip" data-slot="indicadores"></div>
         </section>
 
-        <!-- Tela 2: evolução mensal -->
-        <section class="screen" data-screen="monthly">
-          <header>
-            <h1 class="screen-title">Captação mensal</h1>
-            <p class="screen-subtitle">Últimos 6 meses</p>
+        <!-- Tela 2: evolução -->
+        <section class="screen" data-screen="evolution">
+          <header class="screen-head">
+            <h1 class="screen-title">Evolução</h1>
+            <p class="screen-subtitle">Últimos 12 meses</p>
           </header>
-          <div class="chart-card">
-            <div class="bars" data-slot="monthly"></div>
+          <div class="evo-grid">
+            <div class="chart-card evo-main" data-block="serie-capital"><div data-slot="serie-capital"></div></div>
+            <div class="chart-card" data-block="serie-investidores"><div data-slot="serie-investidores"></div></div>
+            <div class="chart-card" data-block="serie-rendimentos"><div data-slot="serie-rendimentos"></div></div>
           </div>
         </section>
 
-        <!-- Tela 3: destaques -->
-        <section class="screen" data-screen="ranking">
-          <header>
-            <h1 class="screen-title">Destaques do mês</h1>
-            <p class="screen-subtitle">Maiores variações</p>
+        <!-- Tela 3: portfólio -->
+        <section class="screen" data-screen="portfolio">
+          <header class="screen-head">
+            <h1 class="screen-title">Portfólio · capital ativo</h1>
+            <p class="screen-subtitle" data-slot="portfolio-sub"></p>
           </header>
-          <ol class="rank-list" data-slot="ranking"></ol>
+          <div class="split-grid split-grid--portfolio">
+            <div class="panel" data-block="produtos">
+              <h2 class="panel-title">Por modelo</h2>
+              <div data-slot="produtos"></div>
+            </div>
+            <div class="panel" data-block="empresas">
+              <h2 class="panel-title">Por empresa</h2>
+              <div data-slot="empresas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tela 4: assessoria -->
+        <section class="screen" data-screen="advisory">
+          <header class="screen-head">
+            <h1 class="screen-title">Performance da assessoria</h1>
+            <p class="screen-subtitle">Captação por assessor</p>
+          </header>
+          <div class="panel panel--fill" data-block="assessores">
+            <div data-slot="assessores"></div>
+          </div>
+        </section>
+
+        <!-- Tela 5: base de investidores -->
+        <section class="screen" data-screen="investors">
+          <header class="screen-head">
+            <h1 class="screen-title">Base de investidores</h1>
+            <p class="screen-subtitle">Presença nacional e perfil da carteira</p>
+          </header>
+          <div class="stat-row" data-block="presenca" data-slot="presenca"></div>
+          <div class="split-grid investors-grid">
+            <div class="panel" data-block="regioes">
+              <h2 class="panel-title">Distribuição da base por região</h2>
+              <div data-slot="regioes"></div>
+            </div>
+            <div class="panel panel--chart" data-block="perfil">
+              <h2 class="panel-title">Capital aplicado por investidor</h2>
+              <div data-slot="perfil"></div>
+            </div>
+          </div>
         </section>
       </main>
 
@@ -51,7 +97,6 @@
           <button type="button" class="refresh-btn fullscreen-btn" data-slot="fullscreen" aria-pressed="false">⛶ Tela cheia <kbd>verde · F</kbd></button>
           <span class="paused-badge">PAUSADO</span>
           <span class="dots" data-slot="dots"></span>
-          <span data-slot="clock">--:--</span>
         </span>
       </footer>
 
@@ -60,12 +105,12 @@
 
   <!-- Ordem importa: config e dados antes da lógica -->
   <script src="js/config.js"></script>
-  <script src="js/sample-data.js"></script>
   <script src="js/format.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/sample-data.js"></script>
   <script src="js/scale.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/render.js"></script>
-  <script src="js/csv.js"></script>
   <script src="js/data.js"></script>
   <script src="js/cursor.js"></script>
   <script src="js/fullscreen.js"></script>

@@ -12,9 +12,27 @@
     DASH.render.status(status);
   }
 
+  // Data do dia e hora ao vivo, no canto superior direito de todas as telas.
+  // Sempre no horário de Brasília, mesmo que a TV esteja em outro fuso.
+  // (Substitui o relógio do rodapé e a antiga "data de referência" da planilha.)
+  const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   function tickClock() {
-    const el = document.querySelector("[data-slot=clock]");
-    if (el) el.textContent = f.time(new Date());
+    const el = document.querySelector("[data-slot=asof]");
+    if (!el) return;
+    const now = new Date();
+    const d = f.brasilia(now); // campos getUTC* = horário de Brasília
+    const ss = ("0" + d.getUTCSeconds()).slice(-2);
+    if (!el.firstChild || !el.querySelector(".asof-tz")) {
+      el.textContent = "";
+      el.appendChild(document.createElement("span")).className = "asof-time";
+      const tz = el.appendChild(document.createElement("span"));
+      tz.className = "asof-tz";
+      tz.textContent = "Horário de Brasília";
+    }
+    el.firstChild.textContent = DIAS[d.getUTCDay()] + ", " + d.getUTCDate() + " " + MESES[d.getUTCMonth()] + " " +
+      d.getUTCFullYear() + " · " + f.time(now) + ":" + ss;
+    el.hidden = false;
   }
 
   // ---------- Contador e atualização forçada ----------
@@ -79,8 +97,8 @@
     DASH.fullscreen.init();
 
     tickClock();
+    setInterval(tickClock, 1000);
     setInterval(function () {
-      tickClock();
       updateFooter(lastStatus); // reavalia "desatualizado" com o passar do tempo
     }, 15 * 1000);
 

@@ -10,8 +10,33 @@ DASH.config = {
   // Planilha publicada na web (Arquivo > Compartilhar > Publicar na web > CSV).
   dataUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT93E6IZciAqcDv31vBZG_mzlO0M4dxIjcwh5mWvCbzX-5UO6VJKDAIzLD33E0RmquetLJ1-N0smgdD/pub?output=csv",
 
+  // Planilha em abas (formato recomendado, ver docs/fonte-de-dados.md). Quando preenchido,
+  // substitui o dataUrl acima. A planilha precisa estar compartilhada como
+  // "Qualquer pessoa com o link: Leitor" para a TV conseguir ler.
+  sheetId: "1EV4nJITxbkmT5HLzlAxjR-hICE7IT8Ezi0TtcpsSV_E",
+  // Bloco do painel -> nome da aba (precisa ser idêntico ao da planilha)
+  sheetTabs: {
+    visao: "Visão geral",
+    evolucao: "Evolução mensal",
+    portfolio: "Portfólio",
+    assessoria: "Assessoria",
+    presenca: "Presença",
+    regioes: "Regiões",
+    perfil: "Perfil da carteira",
+    atualizacao: "Atualização"
+  },
+
   // Intervalo de atualização dos dados (ms). Sem recarregar a página.
-  refreshMs: 5 * 60 * 1000,
+  // TESTE: 1 min. Em produção, volte para 5 * 60 * 1000 (5 min).
+  refreshMs: 1 * 60 * 1000,
+
+  // Item que mudou na planilha ganha a badge "atualizado" e a dash vai para a tela dele.
+  // A badge só some depois que a tela ficou visível por pelo menos este tempo (ms).
+  updatedSeenMs: 5 * 1000,
+
+  // Tela inicial (data-screen do index.html): onde a dash começa e para onde volta
+  // depois de mostrar as atualizações. Trocar quando existir a página geral.
+  homeScreen: "overview",
 
   // Tempo de cada tela na rotação automática (ms). Roteiro: 20 a 30 s.
   screenMs: 25 * 1000,

@@ -35,7 +35,7 @@ DASH.data = (function () {
     return urls.filter(function (u, i, a) { return u && a.indexOf(u) === i; });
   }
 
-  function fetchUrl(base) {
+  function fetchText(base) {
     const url = base + (base.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
@@ -45,8 +45,16 @@ DASH.data = (function () {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.text();
       })
-      .then(function (text) { return mapRows(parseCsv(text)); })
+      .then(function (text) {
+        // Aba inexistente ou planilha sem acesso: o gviz devolve uma página HTML, não CSV.
+        if (/^\s*</.test(text)) throw new Error("resposta não é CSV");
+        return text;
+      })
       .catch(function (e) { if (to) clearTimeout(to); throw e; });
+  }
+
+  function fetchUrl(base) {
+    return fetchText(base).then(function (text) { return mapRows(parseCsv(text)); });
   }
 
   function tryUrls(urls, i) {
@@ -57,12 +65,53 @@ DASH.data = (function () {
     });
   }
 
+  // Demonstração da badge "atualizado" sem mexer na planilha: abra com ?simular=1.
+  // A cada atualização, um item dos dados de exemplo muda (alterna entre 3 telas).
+  const SIMULATE = !!cfg.simulate || /[?&]simular=1/.test(location.search);
+  let simStep = 0;
+  function simulated() {
+    const d = DASH.sampleData, n = ++simStep, copy = {};
+    for (const k in d) copy[k] = d[k];
+    copy.simulated = true;
+    const bump = function (list, i, field, delta) {
+      const out = list.slice();
+      out[i] = Object.assign({}, out[i]);
+      out[i][field] += delta;
+      return out;
+    };
+    copy.indicadores = bump(d.indicadores, 0, "value", 12000 * n);  // Tela 1: Captação no mês
+    if (n % 3 === 2) copy.produtos = bump(d.produtos, 0, "value", 50000 * n);    // Tela 3: BAGI
+    if (n % 3 === 0) copy.assessores = bump(d.assessores, 0, "mes", 5000 * n);   // Tela 4: 1º assessor
+    return copy;
+  }
+
+  // Planilha em abas: uma URL gviz por aba (cfg.sheetId + cfg.sheetTabs). Uma aba que falhar
+  // fica vazia (o painel mostra o exemplo naquele bloco); só falha se todas falharem.
+  function tabUrl(name) {
+    return "https://docs.google.com/spreadsheets/d/" + cfg.sheetId +
+      "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(name);
+  }
+  function fetchTabs() {
+    const keys = Object.keys(cfg.sheetTabs);
+    let ok = 0;
+    return Promise.all(keys.map(function (k) {
+      return fetchText(tabUrl(cfg.sheetTabs[k]))
+        .then(function (text) { ok++; return parseCsv(text); })
+        .catch(function (e) { console.warn("[dash] aba " + cfg.sheetTabs[k] + ":", e); return null; });
+    })).then(function (list) {
+      if (!ok) throw new Error("Nenhuma aba da planilha respondeu");
+      const tabs = {};
+      keys.forEach(function (k, i) { tabs[k] = list[i]; });
+      return DASH.csv.fromTabs(tabs);
+    });
+  }
+
   function fetchOnce() {
-    if (!cfg.dataUrl) {
-      succeed(DASH.sampleData);
+    if ((!cfg.dataUrl && !cfg.sheetId) || SIMULATE) {
+      succeed(SIMULATE && last ? simulated() : DASH.sampleData, SIMULATE);
       return Promise.resolve();
     }
-    return tryUrls(candidateUrls(), 0)
+    return (cfg.sheetId && cfg.sheetTabs ? fetchTabs() : tryUrls(candidateUrls(), 0))
       .then(function (data) { succeed(data); })
       .catch(function (err) {
         console.warn("[dash] falha ao buscar dados:", err);
@@ -77,11 +126,11 @@ DASH.data = (function () {
       });
   }
 
-  function succeed(data) {
+  function succeed(data, sample) {
     last = data;
     lastSuccessAt = new Date();
     onUpdate(last);
-    onStatus({ ok: true, lastSuccessAt: lastSuccessAt });
+    onStatus({ ok: true, lastSuccessAt: lastSuccessAt, simulated: !!sample });
   }
 
   // Agenda a próxima busca. Cada busca (automática ou forçada) reinicia o relógio,
@@ -115,7 +164,7 @@ DASH.data = (function () {
     onStatus = handlers.onStatus || onStatus;
     onBusy = handlers.onBusy || onBusy;
     // Mostra o exemplo já no boot; os dados reais substituem assim que chegarem.
-    if (cfg.dataUrl && !last) {
+    if ((cfg.dataUrl || cfg.sheetId) && !SIMULATE && !last) {
       last = DASH.sampleData;
       onUpdate(last);
       onStatus({ ok: false, sample: true, loading: true, lastSuccessAt: null });
