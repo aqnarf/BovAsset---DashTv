@@ -37,12 +37,20 @@ DASH.format = (function () {
     return number(v);
   }
 
+  // Horário de Brasília (UTC−3, sem horário de verão desde 2019), independente do fuso
+  // configurado na TV. Devolve um Date cujos campos getUTC* são a hora de Brasília.
+  const BRT_OFFSET_MS = -3 * 60 * 60 * 1000;
+  function brasilia(date) {
+    return new Date((date ? date.getTime() : Date.now()) + BRT_OFFSET_MS);
+  }
+
   function time(date) {
-    const hh = String(date.getHours()).padStart(2, "0");
-    const mm = String(date.getMinutes()).padStart(2, "0");
+    const b = brasilia(date);
+    const hh = String(b.getUTCHours()).padStart(2, "0");
+    const mm = String(b.getUTCMinutes()).padStart(2, "0");
     return hh + ":" + mm;
   }
 
   return { currency: currency, number: number, percent: percent,
-           signedPercent: signedPercent, value: value, time: time };
+           signedPercent: signedPercent, value: value, time: time, brasilia: brasilia };
 })();

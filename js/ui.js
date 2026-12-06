@@ -32,7 +32,8 @@
   };
 
   F.dateShort = function (date) {
-    return date.toLocaleDateString(LOCALE, { day: "2-digit", month: "2-digit" });
+    var b = F.brasilia(date);
+    return ("0" + b.getUTCDate()).slice(-2) + "/" + ("0" + (b.getUTCMonth() + 1)).slice(-2);
   };
 
   // value() tolerante: "—" para vazio/NaN e suporte a formato "text" da planilha

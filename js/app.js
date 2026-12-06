@@ -13,16 +13,18 @@
   }
 
   // Data do dia e hora ao vivo, no canto superior direito de todas as telas.
+  // Sempre no horário de Brasília, mesmo que a TV esteja em outro fuso.
   // (Substitui o relógio do rodapé e a antiga "data de referência" da planilha.)
   const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   function tickClock() {
     const el = document.querySelector("[data-slot=asof]");
     if (!el) return;
-    const d = new Date();
-    const ss = ("0" + d.getSeconds()).slice(-2);
-    el.textContent = DIAS[d.getDay()] + ", " + d.getDate() + " " + MESES[d.getMonth()] + " " +
-      d.getFullYear() + " · " + f.time(d) + ":" + ss;
+    const now = new Date();
+    const d = f.brasilia(now); // campos getUTC* = horário de Brasília
+    const ss = ("0" + d.getUTCSeconds()).slice(-2);
+    el.textContent = DIAS[d.getUTCDay()] + ", " + d.getUTCDate() + " " + MESES[d.getUTCMonth()] + " " +
+      d.getUTCFullYear() + " · " + f.time(now) + ":" + ss;
     el.hidden = false;
   }
 
