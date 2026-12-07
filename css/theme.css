@@ -1,0 +1,141 @@
+/*
+ * ESTÉTICA BOVASSET (Figma "Dash" › TV 1920, tema Light da lib BovAsset)
+ * Carregado por último: só aparência. Layout, dados e comportamento continuam
+ * em base/components/screens.css e no JS. Usa só tokens de tokens.css.
+ */
+
+/* ---------- Tipografia geral ---------- */
+.screen-title,
+.kpi-value,
+.stat-value,
+.chart-title {
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-display);
+}
+.screen-title { font-size: var(--font-size-title); line-height: 48px; }
+.screen-subtitle { font-size: var(--font-size-label); color: var(--color-text-muted); }
+.asof { font-size: var(--font-size-label); line-height: 48px; }
+.asof-tz { line-height: 1.1; }
+
+/* ---------- Cards: fundo areia, sem contorno (a borda só aparece no "atualizado") ---------- */
+.kpi-card,
+.chart-card,
+.panel,
+.stat {
+  background: var(--color-surface);
+  border-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+}
+.kpi-card--hero { border-color: var(--color-surface); }
+
+.kpi-label {
+  color: var(--color-text-2);
+  font-size: var(--font-size-body);
+  line-height: 40px;
+  letter-spacing: var(--letter-spacing-display);
+}
+.kpi-hint { color: var(--color-text-muted); font-size: var(--font-size-caption); }
+
+/* ---------- Tela 1: card principal (rótulo, número, variação, descrição; tendência embaixo) ---------- */
+.kpi-card--hero {
+  justify-content: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-6);
+}
+.kpi-card--hero .kpi-label { font-size: var(--font-size-body); }
+.kpi-card--hero .kpi-value { font-size: var(--font-size-hero-value); line-height: 1; }
+.kpi-card--hero .kpi-body { gap: var(--space-2); }
+.kpi-card--hero .kpi-hint { font-size: var(--font-size-caption); }
+.kpi-card--hero .kpi-spark { margin-top: auto; height: 120px; }
+
+/* Cards da direita: texto à esquerda, número à direita */
+.kpi-grid--hero .kpi-card:not(.kpi-card--hero) { padding: var(--space-5); }
+.kpi-grid--hero .kpi-card:not(.kpi-card--hero) .kpi-value { font-size: var(--font-size-kpi-sm); }
+
+/* Variação: seta pequena + número em verde/vermelho, comparação em cinza */
+.delta { font-weight: var(--font-weight-medium); font-size: var(--font-size-caption); }
+.delta::before { font-size: 0.6em; vertical-align: 0.2em; }
+.delta-row { align-items: baseline; gap: var(--space-2); }
+.delta-context { color: var(--color-text-muted); font-size: var(--font-size-caption); }
+.kpi-card--hero .delta,
+.kpi-card--hero .delta-row { font-size: var(--font-size-delta-hero); }
+
+/* Faixa de indicadores (5 cards) */
+.kpi-card--compact { padding: var(--space-3) var(--space-4); justify-content: flex-start; gap: var(--space-2); }
+.kpi-card--compact .kpi-label { font-size: var(--font-size-label); line-height: 32px; }
+.kpi-card--compact .kpi-value { font-size: var(--font-size-kpi-xs); line-height: 1; letter-spacing: var(--letter-spacing-display); }
+
+/* ---------- Gráficos ---------- */
+.chart-gridline { stroke: var(--color-border); }
+.chart-baseline { stroke: var(--color-surface-2); }
+.chart-bar { fill: var(--color-accent-muted); }
+.chart-bar.is-current { fill: var(--color-accent); }
+.chart-marker { fill: var(--color-text); stroke: var(--color-surface); }
+.chart-value-label.is-current { font-weight: var(--font-weight-medium); }
+.chart-axis-label.is-current { font-weight: var(--font-weight-medium); }
+.sparkline-line { stroke-width: 3px; }
+.sparkline-dot { fill: var(--color-text); }
+.evo-grid .chart-subtitle { color: var(--color-positive); font-weight: var(--font-weight-medium); }
+.evo-grid .chart-card[data-block=serie-rendimentos] .chart-subtitle { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
+
+/* ---------- Painéis, tabelas e listas ---------- */
+.panel-title {
+  color: var(--color-text-2);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--letter-spacing-display);
+}
+.dtable-row { border-bottom-width: var(--hairline); }
+.dtable-head .dtable-cell.is-focus { color: var(--color-accent); }
+.dtable-total { background: var(--color-surface-2); }
+.dtable-cell.is-strong,
+.dtable-row:not(.dtable-head) .dtable-cell.is-focus,
+.dtable-total,
+.stackbar-name,
+.stackbar-value,
+.barlist-value,
+.barlist-row.is-top .barlist-label { font-weight: var(--font-weight-medium); }
+.mini-track, .barlist-track { background: var(--color-surface-2); }
+.stackbar-item { border-bottom-width: var(--hairline); }
+.avatar { background: var(--color-bg); border-color: var(--color-accent-muted); color: var(--color-accent); font-weight: var(--font-weight-medium); }
+.stat-label { color: var(--color-text-2); font-size: var(--font-size-label); }
+.stat-detail { color: var(--color-text-muted); }
+
+/* ---------- Badges ---------- */
+.upd-badge,
+.is-sample::before,
+.paused-badge {
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-medium);
+}
+.debug [data-field]::after { color: var(--color-on-accent); }
+
+/* ---------- Rodapé (linha fina, texto discreto, botões sem peso) ---------- */
+.footer {
+  border-top-width: var(--hairline);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+}
+.footer-updated.is-stale { color: var(--color-warning); font-weight: var(--font-weight-medium); }
+.refresh-btn {
+  color: var(--color-text-2);
+  background: var(--color-bg);
+  border: var(--hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.dots { gap: var(--space-1); align-items: center; }
+.dot { width: 10px; height: 10px; background: var(--color-border); }
+.dot.is-active { width: 12px; height: 12px; background: var(--color-accent); }
+
+/* Relógio do topo numa linha só (fuso ao lado, discreto), como no Figma */
+.asof-time, .asof-tz { display: inline; }
+.asof-tz { font-size: var(--font-size-label); line-height: 48px; color: var(--color-text-muted); }
+.asof-tz::before { content: " · "; }
+.footer-source { text-align: left; }
+.kpi-card--compact { justify-content: space-between; }
+
+/* Mona Sans: os algarismos tabulares têm o zero com ponto. Usamos os proporcionais, como no Figma. */
+#stage, #stage * { font-variant-numeric: normal; }
+.chart-svg text { font-variant-numeric: normal; }
