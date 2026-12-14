@@ -328,6 +328,11 @@ DASH.render = (function () {
     tracking = src === source;
     source = src;
     changedScreens = [];
+    if (DASH.mode === "assessores" && DASH.renderAssessores) {
+      DASH.renderAssessores.all(data, { $: $, mark: mark, pick: pick, block: block, esc: esc, initials: initials });
+      if (changedScreens.length && DASH.rotation && DASH.rotation.enqueue) DASH.rotation.enqueue(changedScreens);
+      return;
+    }
     kpis(pick(data, "kpis", block("kpis")), data.series && Object.keys(data.series).length ? data.series : DASH.sampleData.series);
     indicadores(pick(data, "indicadores", $("indicadores")));
     seriesAll(data);

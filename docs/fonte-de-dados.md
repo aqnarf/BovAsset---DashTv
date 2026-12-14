@@ -20,6 +20,26 @@ Uma aba por bloco, uma linha por item, cabeçalhos em português. A dash acha as
 
 Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `Percentual com sinal`. Valores podem estar formatados no Sheets (R$, %): a dash entende "R$ 8.450.000,00" e "58,0%". Cada aba é lida pelo endpoint `gviz` do Google (`/gviz/tq?tqx=out:csv&sheet=<aba>`). Aba que falhar mostra o exemplo naquele bloco, com a etiqueta "exemplo".
 
+## Versão dos assessores (`?modo=assessores`)
+
+Versão interna da dash, para a TV da equipe. Mesmo link do Pages com `?modo=assessores` no fim:
+`https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores`. Sem o parâmetro, a TV mostra a versão da recepção.
+
+É **uma tela só**, sem rotação, com quatro blocos: meta do mês da equipe, ranking, ofertas abertas e agenda/avisos.
+
+Lê a **mesma planilha**, em abas próprias (nomes em `js/config.js`, `modes.assessores.sheetTabs`). Modelo pronto com as 3 abas e dados de exemplo: [`data/planilha-assessores-modelo.xlsx`](../data/planilha-assessores-modelo.xlsx). No Google Sheets: Arquivo > Importar > Fazer upload > **Inserir novas páginas**.
+
+| Aba | Colunas | Bloco |
+|---|---|---|
+| Assessores - Metas | Assessor · Meta do mês (R$) · Captação no mês (R$) | Meta do mês (soma da equipe) e ranking |
+| Assessores - Ofertas | Produto · Empresa · Captado (R$) · Limite (R$) · Encerra em (data) | Ofertas abertas (as 3 que encerram primeiro) |
+| Assessores - Avisos | Aviso · Data (vazia = comunicado fixo no topo) · Detalhe | Agenda e avisos (os 3 primeiros) |
+
+- **Aba que não existe:** o Google devolve a primeira aba da planilha (as Instruções) no lugar dela. A dash só aceita a aba se o cabeçalho tiver as colunas acima; senão, mostra o exemplo com a etiqueta "exemplo".
+- **Meta do mês:** a meta da equipe é a soma das metas individuais. O marcador na barra é o ritmo esperado hoje: a fração de dias úteis (seg a sex, horário de Brasília) já passados no mês; feriados não são descontados.
+- **Ofertas e avisos:** prazo ou data no passado somem sozinhos. Oferta a até 7 dias do fim fica em laranja (`offerUrgentDays`). Quantidades em `maxOffers`, `maxNotices`, `maxRanking`.
+- Textos longos são cortados com "…" para nada vazar do bloco.
+
 ## Formato antigo: uma aba em formato longo
 
 Continua funcionando quando `sheetId` está vazio e `dataUrl` aponta para um CSV publicado. Descrição abaixo.

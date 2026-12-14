@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/screens-assessores.css">
   <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
@@ -87,6 +88,33 @@
             </div>
           </div>
         </section>
+
+        <!-- ===== Versão dos assessores (?modo=assessores): uma tela só, sem rotação. ===== -->
+        <section class="screen team" data-screen="team" data-mode="assessores">
+          <header class="screen-head">
+            <h1 class="screen-title">Equipe de assessores</h1>
+            <p class="screen-subtitle" data-slot="team-sub"></p>
+          </header>
+          <div class="team-grid">
+            <div class="team-col">
+              <div class="panel team-goal" data-block="goal"><div data-slot="goal"></div></div>
+              <div class="panel team-ranking" data-block="ranking">
+                <h2 class="panel-title">Ranking do mês · captação e % da meta individual</h2>
+                <div data-slot="ranking"></div>
+              </div>
+            </div>
+            <div class="team-col">
+              <div class="panel team-offers" data-block="ofertas">
+                <h2 class="panel-title">Ofertas abertas</h2>
+                <div data-slot="ofertas"></div>
+              </div>
+              <div class="panel team-notices" data-block="avisos">
+                <h2 class="panel-title">Agenda e avisos</h2>
+                <div data-slot="avisos"></div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer class="footer">
@@ -109,9 +137,11 @@
   <script src="js/format.js"></script>
   <script src="js/csv.js"></script>
   <script src="js/sample-data.js"></script>
+  <script src="js/sample-assessores.js"></script>
   <script src="js/scale.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/render-assessores.js"></script>
   <script src="js/data.js"></script>
   <script src="js/cursor.js"></script>
   <script src="js/fullscreen.js"></script>

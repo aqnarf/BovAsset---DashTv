@@ -63,3 +63,42 @@ DASH.config = {
   locale: "pt-BR",
   currency: "BRL"
 };
+
+/*
+ * VERSÕES DA DASH
+ * O mesmo link serve às duas versões. Sem parâmetro: versão da recepção (acima).
+ * Com ?modo=assessores no fim do link: versão interna, com as telas e as abas abaixo
+ * (mesma planilha, abas próprias). Ex.: https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores
+ */
+DASH.config.modes = {
+  assessores: {
+    title: "BovAsset · Assessores",
+    homeScreen: "team",
+    // Bloco do painel -> nome da aba na mesma planilha (sheetId acima)
+    sheetTabs: {
+      metas: "Assessores - Metas",
+      ofertas: "Assessores - Ofertas",
+      avisos: "Assessores - Avisos"
+    },
+    // Oferta com prazo a até este número de dias fica em destaque (urgente)
+    offerUrgentDays: 7,
+    // Máximo de itens nos blocos de ofertas e de avisos (a tela é uma só: o resto não cabe)
+    maxOffers: 3,
+    maxNotices: 3,
+    // Máximo de assessores no ranking (os demais entram só na linha "Equipe")
+    maxRanking: 6
+  }
+};
+
+// Versão ativa: "publico" (padrão) ou uma das chaves de modes. Aceita também ?modo=interno.
+DASH.mode = (function () {
+  const q = typeof location !== "undefined" ? location.search : "";
+  const m = /[?&]modo=([\w-]+)/.exec(q);
+  let k = m ? m[1].toLowerCase() : "";
+  if (k === "interno" || k === "interna" || k === "assessor") k = "assessores";
+  return DASH.config.modes[k] ? k : "publico";
+})();
+if (DASH.mode !== "publico") {
+  const over = DASH.config.modes[DASH.mode];
+  for (const key in over) DASH.config[key] = over[key];
+}

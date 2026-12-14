@@ -84,6 +84,13 @@
   function boot() {
     if (/[?&]debug=1/.test(location.search)) document.body.classList.add("debug");
 
+    // Versão da dash (?modo=assessores): tira as telas da outra versão antes da rotação começar.
+    Array.prototype.forEach.call(document.querySelectorAll(".screen"), function (sc) {
+      if ((sc.getAttribute("data-mode") || "publico") !== DASH.mode) sc.parentNode.removeChild(sc);
+    });
+    document.body.setAttribute("data-mode", DASH.mode);
+    if (cfg.title) document.title = cfg.title;
+
     DASH.scale.init();
     DASH.rotation.init();
 
