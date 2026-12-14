@@ -14,18 +14,12 @@ DASH.sampleAssessores = (function () {
   }
   return {
     ranking: [
-      { id: "bianca_costa", name: "Bianca Costa", meta: 900000, mes: 812000, novos: 7, reunioes: 21 },
-      { id: "thiago_santana", name: "Thiago Santana", meta: 800000, mes: 655000, novos: 5, reunioes: 18 },
-      { id: "hanna_ferreira", name: "Hanna Ferreira", meta: 700000, mes: 598000, novos: 6, reunioes: 16 },
-      { id: "paulo_figueiredo", name: "Paulo Figueiredo", meta: 700000, mes: 431000, novos: 3, reunioes: 12 },
-      { id: "thiago_santos", name: "Thiago Santos", meta: 600000, mes: 352000, novos: 2, reunioes: 11 },
-      { id: "assessoria_externa", name: "Assessoria Externa", meta: 300000, mes: 212000, novos: 1, reunioes: 4 }
-    ],
-    funil: [
-      { id: "contatos", label: "Contatos", value: 240 },
-      { id: "reunioes", label: "Reuniões", value: 82 },
-      { id: "propostas", label: "Propostas", value: 41 },
-      { id: "fechamentos", label: "Fechamentos", value: 24 }
+      { id: "bianca_costa", name: "Bianca Costa", meta: 900000, mes: 812000 },
+      { id: "thiago_santana", name: "Thiago Santana", meta: 800000, mes: 655000 },
+      { id: "hanna_ferreira", name: "Hanna Ferreira", meta: 700000, mes: 598000 },
+      { id: "paulo_figueiredo", name: "Paulo Figueiredo", meta: 700000, mes: 431000 },
+      { id: "thiago_santos", name: "Thiago Santos", meta: 600000, mes: 352000 },
+      { id: "assessoria_externa", name: "Assessoria Externa", meta: 300000, mes: 212000 }
     ],
     ofertas: [
       { id: "bagi", name: "BAGI", company: "Capital Grãos", captado: 1850000, limite: 2500000, prazo: day(5) },

@@ -263,7 +263,7 @@ DASH.csv = (function () {
 
   /* ======================================================================
    * VERSÃO DOS ASSESSORES (?modo=assessores): abas "Assessores - ..."
-   * tabs: { metas, funil, ofertas, avisos } -> rows
+   * tabs: { metas, ofertas, avisos } -> rows
    * Datas viram "AAAA-MM-DD" (texto) para comparar com o dia de hoje em Brasília.
    * ==================================================================== */
   function isoDate(s) {
@@ -272,22 +272,24 @@ DASH.csv = (function () {
     return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
   }
 
+  // Aba que não existe: o gviz devolve a 1ª aba da planilha (ex.: "Instruções") em vez de erro.
+  // Por isso cada aba só é aceita se o cabeçalho tiver as colunas esperadas.
+  function hasCols(rows, prefixes) {
+    if (!rows || !rows.length) return false;
+    const head = rows[0].map(norm);
+    return prefixes.every(p => head.some(h => h.indexOf(p) === 0));
+  }
+
   function fromTabsAssessores(tabs) {
-    const model = { ranking: [], funil: [], ofertas: [], avisos: [] };
+    const model = { ranking: [], ofertas: [], avisos: [] };
     const num = (o, k) => { const v = toNumber(col(o, k)); return isNaN(v) ? 0 : v; };
 
-    records(tabs.metas).forEach(o => {
+    if (hasCols(tabs.metas, ["meta", "captacao"])) records(tabs.metas).forEach(o => {
       model.ranking.push({ id: slug(o._first), name: o._first,
-        meta: num(o, ["meta"]), mes: num(o, ["captacao", "captado"]),
-        novos: num(o, ["novos clientes", "novos"]), reunioes: num(o, ["reunioes", "reuniao"]) });
+        meta: num(o, ["meta"]), mes: num(o, ["captacao", "captado"]) });
     });
 
-    records(tabs.funil).forEach(o => {
-      const v = toNumber(col(o, ["quantidade", "valor", "total"]));
-      if (!isNaN(v)) model.funil.push({ id: slug(o._first), label: o._first, value: v });
-    });
-
-    records(tabs.ofertas).forEach(o => {
+    if (hasCols(tabs.ofertas, ["captado", "limite"])) records(tabs.ofertas).forEach(o => {
       model.ofertas.push({ id: slug(o._first), name: o._first, company: col(o, ["empresa"]),
         captado: num(o, ["captado", "captacao"]), limite: num(o, ["limite", "meta", "valor total"]),
         prazo: isoDate(col(o, ["encerra", "prazo", "data"])) });
@@ -295,13 +297,13 @@ DASH.csv = (function () {
 
     // 1ª coluna é o aviso; sem data = comunicado fixo no topo da lista.
     // (Data em coluna própria: o gviz descarta texto numa coluna de datas.)
-    records(tabs.avisos).forEach(o => {
+    if (hasCols(tabs.avisos, ["aviso", "data"])) records(tabs.avisos).forEach(o => {
       const date = isoDate(col(o, ["data", "quando", "dia"]));
       model.avisos.push({ id: slug(o._first + " " + date), date: date, title: o._first,
         detail: col(o, ["detalhe", "descricao", "local", "complemento"]) });
     });
 
-    const filled = model.ranking.length + model.funil.length + model.ofertas.length + model.avisos.length;
+    const filled = model.ranking.length + model.ofertas.length + model.avisos.length;
     if (!filled) throw new Error("Nenhum dado válido nas abas dos assessores");
     return model;
   }

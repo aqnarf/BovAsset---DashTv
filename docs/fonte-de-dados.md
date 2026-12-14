@@ -25,19 +25,20 @@ Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `
 Versão interna da dash, para a TV da equipe. Mesmo link do Pages com `?modo=assessores` no fim:
 `https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores`. Sem o parâmetro, a TV mostra a versão da recepção.
 
-Lê a **mesma planilha**, em abas próprias (nomes em `js/config.js`, `modes.assessores.sheetTabs`). Modelo pronto com as 4 abas e dados de exemplo: [`data/planilha-assessores-modelo.xlsx`](../data/planilha-assessores-modelo.xlsx). No Google Sheets: Arquivo > Importar > Fazer upload > **Inserir novas páginas**.
+É **uma tela só**, sem rotação, com quatro blocos: meta do mês da equipe, ranking, ofertas abertas e agenda/avisos.
 
-| Aba | Colunas | Tela |
+Lê a **mesma planilha**, em abas próprias (nomes em `js/config.js`, `modes.assessores.sheetTabs`). Modelo pronto com as 3 abas e dados de exemplo: [`data/planilha-assessores-modelo.xlsx`](../data/planilha-assessores-modelo.xlsx). No Google Sheets: Arquivo > Importar > Fazer upload > **Inserir novas páginas**.
+
+| Aba | Colunas | Bloco |
 |---|---|---|
-| Assessores - Metas | Assessor · Meta do mês (R$) · Captação no mês (R$) · Novos clientes · Reuniões | 1 · Meta do mês (soma da equipe) e 2 · Ranking |
-| Assessores - Funil | Etapa · Quantidade (na ordem do funil) | 3 · Funil comercial |
-| Assessores - Ofertas | Produto · Empresa · Captado (R$) · Limite (R$) · Encerra em (data) | 4 · Ofertas abertas |
-| Assessores - Avisos | Aviso · Data (vazia = comunicado fixo no topo) · Detalhe | 5 · Agenda e avisos |
+| Assessores - Metas | Assessor · Meta do mês (R$) · Captação no mês (R$) | Meta do mês (soma da equipe) e ranking |
+| Assessores - Ofertas | Produto · Empresa · Captado (R$) · Limite (R$) · Encerra em (data) | Ofertas abertas (as 3 que encerram primeiro) |
+| Assessores - Avisos | Aviso · Data (vazia = comunicado fixo no topo) · Detalhe | Agenda e avisos (os 3 primeiros) |
 
-- **Meta do mês:** a meta da equipe é a soma das metas individuais. O "ritmo esperado hoje" é a fração de dias úteis (seg a sex, horário de Brasília) já passados no mês; feriados não são descontados.
-- **Ranking:** ordenado pela captação no mês; a linha "Equipe" é somada pelo painel.
-- **Ofertas:** oferta com "Encerra em" no passado some sozinha; até 7 dias fica em destaque (`offerUrgentDays`). Máximo de 6 cards.
-- **Avisos:** compromissos com data passada somem sozinhos. Máximo de 6 linhas.
+- **Aba que não existe:** o Google devolve a primeira aba da planilha (as Instruções) no lugar dela. A dash só aceita a aba se o cabeçalho tiver as colunas acima; senão, mostra o exemplo com a etiqueta "exemplo".
+- **Meta do mês:** a meta da equipe é a soma das metas individuais. O marcador na barra é o ritmo esperado hoje: a fração de dias úteis (seg a sex, horário de Brasília) já passados no mês; feriados não são descontados.
+- **Ofertas e avisos:** prazo ou data no passado somem sozinhos. Oferta a até 7 dias do fim fica em laranja (`offerUrgentDays`). Quantidades em `maxOffers`, `maxNotices`, `maxRanking`.
+- Textos longos são cortados com "…" para nada vazar do bloco.
 
 ## Formato antigo: uma aba em formato longo
 

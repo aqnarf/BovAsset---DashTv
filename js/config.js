@@ -73,19 +73,20 @@ DASH.config = {
 DASH.config.modes = {
   assessores: {
     title: "BovAsset · Assessores",
-    homeScreen: "goal",
+    homeScreen: "team",
     // Bloco do painel -> nome da aba na mesma planilha (sheetId acima)
     sheetTabs: {
       metas: "Assessores - Metas",
-      funil: "Assessores - Funil",
       ofertas: "Assessores - Ofertas",
       avisos: "Assessores - Avisos"
     },
     // Oferta com prazo a até este número de dias fica em destaque (urgente)
     offerUrgentDays: 7,
-    // Máximo de itens nas telas de ofertas e de avisos
-    maxOffers: 6,
-    maxNotices: 6
+    // Máximo de itens nos blocos de ofertas e de avisos (a tela é uma só: o resto não cabe)
+    maxOffers: 3,
+    maxNotices: 3,
+    // Máximo de assessores no ranking (os demais entram só na linha "Equipe")
+    maxRanking: 6
   }
 };
 
