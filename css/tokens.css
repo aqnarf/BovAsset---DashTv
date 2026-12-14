@@ -125,6 +125,7 @@
   --bar-h:               28px;   /* espessura das barras horizontais */
   --stackbar-h:          56px;
   --avatar-size:         52px;
+  --goal-track-h:        48px;    /* barra da meta do mês (versão dos assessores) */
   --color-updated:       #007b65; /* badge "atualizado" e borda do item que mudou */
   --font-size-hero-value: 144px; /* SEM VARIABLE: fs-144 */ /* número principal da visão geral (cabe "R$ 99,99 mi") */
 }

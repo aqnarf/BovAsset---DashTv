@@ -261,5 +261,51 @@ DASH.csv = (function () {
     return model;
   }
 
-  return { parse: parse, toNumber: toNumber, toModel: toModel, parseDate: parseDate, fromTabs: fromTabs };
+  /* ======================================================================
+   * VERSÃO DOS ASSESSORES (?modo=assessores): abas "Assessores - ..."
+   * tabs: { metas, funil, ofertas, avisos } -> rows
+   * Datas viram "AAAA-MM-DD" (texto) para comparar com o dia de hoje em Brasília.
+   * ==================================================================== */
+  function isoDate(s) {
+    const d = parseDate(s);
+    if (!d || isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  function fromTabsAssessores(tabs) {
+    const model = { ranking: [], funil: [], ofertas: [], avisos: [] };
+    const num = (o, k) => { const v = toNumber(col(o, k)); return isNaN(v) ? 0 : v; };
+
+    records(tabs.metas).forEach(o => {
+      model.ranking.push({ id: slug(o._first), name: o._first,
+        meta: num(o, ["meta"]), mes: num(o, ["captacao", "captado"]),
+        novos: num(o, ["novos clientes", "novos"]), reunioes: num(o, ["reunioes", "reuniao"]) });
+    });
+
+    records(tabs.funil).forEach(o => {
+      const v = toNumber(col(o, ["quantidade", "valor", "total"]));
+      if (!isNaN(v)) model.funil.push({ id: slug(o._first), label: o._first, value: v });
+    });
+
+    records(tabs.ofertas).forEach(o => {
+      model.ofertas.push({ id: slug(o._first), name: o._first, company: col(o, ["empresa"]),
+        captado: num(o, ["captado", "captacao"]), limite: num(o, ["limite", "meta", "valor total"]),
+        prazo: isoDate(col(o, ["encerra", "prazo", "data"])) });
+    });
+
+    // 1ª coluna é o aviso; sem data = comunicado fixo no topo da lista.
+    // (Data em coluna própria: o gviz descarta texto numa coluna de datas.)
+    records(tabs.avisos).forEach(o => {
+      const date = isoDate(col(o, ["data", "quando", "dia"]));
+      model.avisos.push({ id: slug(o._first + " " + date), date: date, title: o._first,
+        detail: col(o, ["detalhe", "descricao", "local", "complemento"]) });
+    });
+
+    const filled = model.ranking.length + model.funil.length + model.ofertas.length + model.avisos.length;
+    if (!filled) throw new Error("Nenhum dado válido nas abas dos assessores");
+    return model;
+  }
+
+  return { parse: parse, toNumber: toNumber, toModel: toModel, parseDate: parseDate, fromTabs: fromTabs,
+           fromTabsAssessores: fromTabsAssessores };
 })();

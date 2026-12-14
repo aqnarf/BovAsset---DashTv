@@ -504,7 +504,7 @@ window.DASH = window.DASH || {};
 
   /* ======================================================================
    * Tabela simples
-   * columns: [{ key, label, format, cls }]   rows: [objeto]   total: objeto | null
+   * columns: [{ key, label, format, cls, render, renderTotal }]  (renderTotal: usa render também na linha de total)   rows: [objeto]   total: objeto | null
    * Coluna com cls "is-focus" é a leitura principal (ex.: o mês corrente).
    * ==================================================================== */
   function Table(container, columns) {
@@ -532,7 +532,7 @@ window.DASH = window.DASH || {};
     // Total: coluna sem valor fica vazia (o rótulo da 1ª coluna pode ocupar o espaço).
     if (total) line("dtable-total", function (c) {
       if (total[c.key] === undefined) return el("div", "dtable-cell");
-      return cell({ key: c.key, format: c.format, cls: c.cls }, total[c.key]);
+      return cell({ key: c.key, format: c.format, cls: c.cls, render: c.renderTotal ? c.render : null }, total[c.key]);
     });
     return out; // linhas de dados, sem cabeçalho e total
   };

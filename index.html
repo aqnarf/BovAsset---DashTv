@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/screens-assessores.css">
   <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
@@ -87,6 +88,63 @@
             </div>
           </div>
         </section>
+
+        <!-- ===== Versão dos assessores (?modo=assessores). Telas com data-mode só aparecem nessa versão. ===== -->
+
+        <!-- A1: meta do mês da equipe -->
+        <section class="screen" data-screen="goal" data-mode="assessores">
+          <header class="screen-head">
+            <h1 class="screen-title">Meta do mês</h1>
+            <p class="screen-subtitle" data-slot="goal-sub"></p>
+          </header>
+          <div class="goal-grid">
+            <div class="panel goal-main" data-block="goal"><div data-slot="goal"></div></div>
+            <div class="goal-side" data-slot="goal-side"></div>
+          </div>
+        </section>
+
+        <!-- A2: ranking por assessor -->
+        <section class="screen" data-screen="ranking" data-mode="assessores">
+          <header class="screen-head">
+            <h1 class="screen-title">Ranking do mês</h1>
+            <p class="screen-subtitle">Captação por assessor e % da meta individual</p>
+          </header>
+          <div class="panel panel--fill" data-block="ranking">
+            <div data-slot="ranking"></div>
+          </div>
+        </section>
+
+        <!-- A3: funil comercial -->
+        <section class="screen" data-screen="funnel" data-mode="assessores">
+          <header class="screen-head">
+            <h1 class="screen-title">Funil comercial</h1>
+            <p class="screen-subtitle">Mês atual · conversão entre etapas</p>
+          </header>
+          <div class="split-grid funnel-grid">
+            <div class="panel" data-block="funil"><div data-slot="funil"></div></div>
+            <div class="goal-side" data-slot="funil-side"></div>
+          </div>
+        </section>
+
+        <!-- A4: ofertas abertas -->
+        <section class="screen" data-screen="offers" data-mode="assessores">
+          <header class="screen-head">
+            <h1 class="screen-title">Ofertas abertas</h1>
+            <p class="screen-subtitle" data-slot="ofertas-sub"></p>
+          </header>
+          <div class="offer-grid" data-block="ofertas" data-slot="ofertas"></div>
+        </section>
+
+        <!-- A5: agenda e avisos -->
+        <section class="screen" data-screen="notices" data-mode="assessores">
+          <header class="screen-head">
+            <h1 class="screen-title">Agenda e avisos</h1>
+            <p class="screen-subtitle">Comunicados e próximos compromissos</p>
+          </header>
+          <div class="panel panel--fill" data-block="avisos">
+            <div class="notice-list" data-slot="avisos"></div>
+          </div>
+        </section>
       </main>
 
       <footer class="footer">
@@ -109,9 +167,11 @@
   <script src="js/format.js"></script>
   <script src="js/csv.js"></script>
   <script src="js/sample-data.js"></script>
+  <script src="js/sample-assessores.js"></script>
   <script src="js/scale.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/render-assessores.js"></script>
   <script src="js/data.js"></script>
   <script src="js/cursor.js"></script>
   <script src="js/fullscreen.js"></script>

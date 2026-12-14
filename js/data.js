@@ -73,6 +73,12 @@ DASH.data = (function () {
     const d = DASH.sampleData, n = ++simStep, copy = {};
     for (const k in d) copy[k] = d[k];
     copy.simulated = true;
+    if (DASH.mode === "assessores") {
+      // Ranking: o 1º assessor capta mais; a cada 3 leituras muda também uma oferta.
+      copy.ranking = d.ranking.map(function (r, i) { return i === 0 ? Object.assign({}, r, { mes: r.mes + 15000 * n }) : r; });
+      if (n % 3 === 0) copy.ofertas = d.ofertas.map(function (o, i) { return i === 0 ? Object.assign({}, o, { captado: o.captado + 20000 * n }) : o; });
+      return copy;
+    }
     const bump = function (list, i, field, delta) {
       const out = list.slice();
       out[i] = Object.assign({}, out[i]);
@@ -102,7 +108,7 @@ DASH.data = (function () {
       if (!ok) throw new Error("Nenhuma aba da planilha respondeu");
       const tabs = {};
       keys.forEach(function (k, i) { tabs[k] = list[i]; });
-      return DASH.csv.fromTabs(tabs);
+      return DASH.mode === "assessores" ? DASH.csv.fromTabsAssessores(tabs) : DASH.csv.fromTabs(tabs);
     });
   }
 

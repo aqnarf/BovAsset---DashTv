@@ -71,3 +71,22 @@ assert.strictEqual(t.perfil[0].value, 0.18);
 assert.strictEqual(t.updatedAt.getMonth(), 11);
 console.log("ok — abas");
 assert.strictEqual(csv.toNumber("R$ 805.000"), 805000);
+
+// 3) Versão dos assessores: abas "Assessores - ..." (decimal com vírgula, datas pt-BR)
+const ta = csv.fromTabsAssessores({
+  metas: csv.parse('Assessor,Meta do mês (R$),Captação no mês (R$),Novos clientes,Reuniões\n"Ana Lima","R$ 900.000,00","R$ 812.000,00",7,21\nBruno Reis,700000,431000,3,12\n,,,,\n'),
+  funil: csv.parse("Etapa,Quantidade\nContatos,240\nReuniões,82\n"),
+  ofertas: csv.parse('Produto,Empresa,Captado (R$),Limite (R$),Encerra em\nBAGI,Capital Grãos,"1.850.000","2.500.000",21/12/2026\nBAPC,BovCapital,920000,2000000,\n'),
+  avisos: csv.parse("Aviso,Data,Detalhe\nLive com investidores,16/12/2026,19h\nLançar captações no CRM,,\n")
+});
+assert.strictEqual(ta.ranking.length, 2);
+assert.deepStrictEqual([ta.ranking[0].meta, ta.ranking[0].mes, ta.ranking[0].novos, ta.ranking[0].reunioes], [900000, 812000, 7, 21]);
+assert.strictEqual(ta.funil[1].value, 82);
+assert.strictEqual(ta.ofertas[0].limite, 2500000);
+assert.strictEqual(ta.ofertas[0].prazo, "2026-12-21");
+assert.strictEqual(ta.ofertas[1].prazo, "");
+assert.strictEqual(ta.avisos[0].date, "2026-12-16");
+assert.strictEqual(ta.avisos[1].date, "");
+assert.strictEqual(ta.avisos[1].title, "Lançar captações no CRM");
+assert.throws(() => csv.fromTabsAssessores({}));
+console.log("ok: versão dos assessores");

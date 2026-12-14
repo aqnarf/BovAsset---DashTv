@@ -20,6 +20,25 @@ Uma aba por bloco, uma linha por item, cabeçalhos em português. A dash acha as
 
 Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `Percentual com sinal`. Valores podem estar formatados no Sheets (R$, %): a dash entende "R$ 8.450.000,00" e "58,0%". Cada aba é lida pelo endpoint `gviz` do Google (`/gviz/tq?tqx=out:csv&sheet=<aba>`). Aba que falhar mostra o exemplo naquele bloco, com a etiqueta "exemplo".
 
+## Versão dos assessores (`?modo=assessores`)
+
+Versão interna da dash, para a TV da equipe. Mesmo link do Pages com `?modo=assessores` no fim:
+`https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores`. Sem o parâmetro, a TV mostra a versão da recepção.
+
+Lê a **mesma planilha**, em abas próprias (nomes em `js/config.js`, `modes.assessores.sheetTabs`). Modelo pronto com as 4 abas e dados de exemplo: [`data/planilha-assessores-modelo.xlsx`](../data/planilha-assessores-modelo.xlsx). No Google Sheets: Arquivo > Importar > Fazer upload > **Inserir novas páginas**.
+
+| Aba | Colunas | Tela |
+|---|---|---|
+| Assessores - Metas | Assessor · Meta do mês (R$) · Captação no mês (R$) · Novos clientes · Reuniões | 1 · Meta do mês (soma da equipe) e 2 · Ranking |
+| Assessores - Funil | Etapa · Quantidade (na ordem do funil) | 3 · Funil comercial |
+| Assessores - Ofertas | Produto · Empresa · Captado (R$) · Limite (R$) · Encerra em (data) | 4 · Ofertas abertas |
+| Assessores - Avisos | Aviso · Data (vazia = comunicado fixo no topo) · Detalhe | 5 · Agenda e avisos |
+
+- **Meta do mês:** a meta da equipe é a soma das metas individuais. O "ritmo esperado hoje" é a fração de dias úteis (seg a sex, horário de Brasília) já passados no mês; feriados não são descontados.
+- **Ranking:** ordenado pela captação no mês; a linha "Equipe" é somada pelo painel.
+- **Ofertas:** oferta com "Encerra em" no passado some sozinha; até 7 dias fica em destaque (`offerUrgentDays`). Máximo de 6 cards.
+- **Avisos:** compromissos com data passada somem sozinhos. Máximo de 6 linhas.
+
 ## Formato antigo: uma aba em formato longo
 
 Continua funcionando quando `sheetId` está vazio e `dataUrl` aponta para um CSV publicado. Descrição abaixo.
