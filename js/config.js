@@ -60,6 +60,9 @@ DASH.config = {
   // Tipo do gráfico da tela "Captação mensal": "bar" ou "line".
   monthlyChartType: "bar",
 
+  // Texto abaixo de "Central de indicadores" na barra do topo
+  modeLabel: "Recepção",
+
   locale: "pt-BR",
   currency: "BRL"
 };
@@ -73,6 +76,7 @@ DASH.config = {
 DASH.config.modes = {
   assessores: {
     title: "BovAsset · Assessores",
+    modeLabel: "Uso interno · assessores",
     homeScreen: "team",
     // Bloco do painel -> nome da aba na mesma planilha (sheetId acima)
     sheetTabs: {

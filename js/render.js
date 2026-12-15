@@ -109,60 +109,101 @@ DASH.render = (function () {
     return out;
   }
 
-  // ---------- Tela 1: KPIs ----------
-  let kpiCards = [], kpiKey = "";
-  function kpis(list, series) {
-    const el = $("kpis");
-    if (!el || !list) return;
-    const key = list.map(function (k) { return k.id; }).join("|");
-    if (key !== kpiKey) {
-      while (el.firstChild) el.removeChild(el.firstChild);
-      kpiCards = list.map(function (k, i) {
-        const card = new DASH.ui.KpiCard(null, { hero: i === 0 && list.length > 1 });
-        el.appendChild(card.root);
-        return card;
-      });
-      el.classList.toggle("kpi-grid--hero", list.length > 1);
-      el.style.setProperty("--kpi-rows", Math.max(list.length - 1, 1));
-      kpiKey = key;
-    }
-    list.forEach(function (k, i) {
-      // Série com o mesmo id do KPI vira a mini tendência do card principal.
-      const s = series && series[k.id];
-      kpiCards[i].update({
-        id: k.id, label: k.label, value: k.value, format: k.format, delta: k.delta,
-        invert: (cfg.invertDelta || []).indexOf(k.id) >= 0,
-        deltaContext: k.delta == null ? "" : (k.deltaContext || cfg.deltaContext || ""),
-        hint: k.hint,
-        spark: i === 0 && s ? s.points.map(function (p) { return p.value; }) : null
-      });
-      kpiCards[i].root.setAttribute("data-field", "kpi · " + k.id + " · ordem " + (i + 1));
-      mark(kpiCards[i].root, "kpi:" + k.id, [k.label, k.value, k.delta, k.hint], kpiCards[i].label);
-    });
+  // ---------- Tela 1: visão geral ----------
+  // Layout da referência: card grande à esquerda (KPI principal, 2º KPI ao lado, gráfico do
+  // capital e composição por empresa embaixo) e card lateral (3º KPI em destaque e os demais
+  // números em grade; o que sobrar vai para a faixa destacada do fim do card).
+  // A ordem vem da planilha: 1º KPI = principal, 2º = ao lado, 3º = destaque do card lateral.
+  const SIDE_GRID_MAX = 4;
+  let ovCards = {}, ovKey = "", ovChart = null;
+
+  function kpiCard(slot, cls) {
+    const box = $(slot);
+    const c = new DASH.ui.KpiCard(null, {});
+    if (cls) c.root.className += " " + cls;
+    box.appendChild(c.root);
+    return c;
   }
 
-  let indCards = [], indKey = "";
-  function indicadores(list) {
-    const el = $("indicadores");
-    if (!el || !list) return;
-    el.hidden = !list.length;
-    const key = list.map(function (k) { return k.id; }).join("|");
-    if (key !== indKey) {
-      while (el.firstChild) el.removeChild(el.firstChild);
-      indCards = list.map(function () {
-        const c = new DASH.ui.KpiCard(null, {});
-        c.root.classList.add("kpi-card--compact");
-        el.appendChild(c.root);
-        return c;
-      });
-      el.style.setProperty("--ind-cols", Math.max(list.length, 1));
-      indKey = key;
-    }
-    list.forEach(function (k, i) {
-      indCards[i].update({ id: k.id, label: k.label, value: k.value, format: k.format, delta: null, hint: k.hint });
-      indCards[i].root.setAttribute("data-field", "indicador · " + k.id + " · ordem " + (i + 1));
-      mark(indCards[i].root, "indicador:" + k.id, [k.label, k.value, k.hint], indCards[i].label);
+  function fillKpi(card, k, key, withDelta) {
+    card.update({
+      id: k.id, label: k.label, value: k.value, format: k.format,
+      delta: withDelta ? k.delta : null,
+      invert: (cfg.invertDelta || []).indexOf(k.id) >= 0,
+      deltaContext: !withDelta || k.delta == null ? "" : (k.deltaContext || cfg.deltaContext || ""),
+      hint: k.hint
     });
+    card.root.setAttribute("data-field", key + " · " + k.id);
+    mark(card.root, key + ":" + k.id, [k.label, k.value, k.delta, k.hint], card.label);
+  }
+
+  function overview(kpiList, indList, series, produtos) {
+    if (!$("ov-hero")) return;
+    kpiList = kpiList || []; indList = indList || [];
+    // Números do card lateral: KPIs a partir do 4º, depois os indicadores.
+    const rest = kpiList.slice(3).map(function (k) { return { k: k, key: "kpi", delta: true }; })
+      .concat(indList.map(function (k) { return { k: k, key: "indicador", delta: false }; }));
+    const grid = rest.slice(0, SIDE_GRID_MAX), extra = rest.slice(SIDE_GRID_MAX);
+
+    const key = kpiList.map(function (k) { return k.id; }).join("|") + "#" + indList.map(function (k) { return k.id; }).join("|");
+    if (key !== ovKey) {
+      ["ov-hero", "ov-second", "ov-side-main", "ov-side-grid"].forEach(function (sl) {
+        const n = $(sl); while (n.firstChild) n.removeChild(n.firstChild);
+      });
+      ovCards = {
+        hero: kpiList[0] ? kpiCard("ov-hero", "kpi-card--hero") : null,
+        second: kpiList[1] ? kpiCard("ov-second", "kpi-card--second") : null,
+        side: kpiList[2] ? kpiCard("ov-side-main", "kpi-card--side") : null,
+        grid: grid.map(function () { return kpiCard("ov-side-grid", "kpi-card--metric"); })
+      };
+      ovKey = key;
+    }
+    if (ovCards.hero) fillKpi(ovCards.hero, kpiList[0], "kpi", true);
+    if (ovCards.second) fillKpi(ovCards.second, kpiList[1], "kpi", true);
+    if (ovCards.side) fillKpi(ovCards.side, kpiList[2], "kpi", true);
+    grid.forEach(function (r, i) { fillKpi(ovCards.grid[i], r.k, r.key, r.delta); });
+
+    // Faixa destacada: os números que não couberam na grade, numa linha só.
+    const hl = $("ov-highlight");
+    hl.hidden = !extra.length;
+    hl.innerHTML = extra.map(function (r) {
+      return '<span class="ov-hl-item" data-upd-key="' + esc(r.key + ":" + r.k.id) + '"><span class="ov-hl-label">' + esc(r.k.label) +
+        '</span><strong class="ov-hl-value">' + esc(f.value(r.k.value, r.k.format)) + "</strong></span>";
+    }).join('<span class="ov-hl-sep" aria-hidden="true"></span>');
+    Array.prototype.forEach.call(hl.querySelectorAll(".ov-hl-item"), function (n, i) {
+      const k = extra[i].k;
+      mark(n, extra[i].key + ":" + k.id, [k.label, k.value, k.hint]);
+    });
+
+    // Gráfico do capital ativo: a série com o mesmo id do KPI principal.
+    const s = kpiList[0] && series && series[kpiList[0].id];
+    const chartBox = $("ov-chart");
+    if (s && chartBox) {
+      if (!ovChart) ovChart = new DASH.ui.Chart(chartBox);
+      ovChart.update(s.points, { type: "line", format: s.format, yAxis: false, title: "", subtitle: "" });
+    }
+    block("ov-chart").hidden = !s;
+
+    // Composição por empresa (mesma conta da tela de portfólio), como na referência.
+    const bd = $("ov-breakdown");
+    if (bd && produtos) {
+      const byCo = {}, order = [];
+      produtos.forEach(function (p) {
+        if (!(p.company in byCo)) { byCo[p.company] = 0; order.push(p.company); }
+        byCo[p.company] += p.value;
+      });
+      order.sort(function (a, b) { return byCo[b] - byCo[a]; });
+      const total = order.reduce(function (a, c) { return a + byCo[c]; }, 0) || 1;
+      const top = order.slice(0, 4);
+      bd.style.setProperty("--bd-cols", Math.max(top.length, 1));
+      bd.innerHTML = top.map(function (c, i) {
+        const share = byCo[c] / total;
+        return '<div class="bd-item"><span class="bd-name"><span class="swatch cat-' + (i + 1) + '"></span>' + esc(c) +
+          '</span><div class="bd-top"><span class="bd-value">' + esc(f.currency(byCo[c])) + '</span><span class="bd-share">' +
+          esc(f.percent(share, 0)) + '</span></div><div class="bd-track"><div class="bd-fill cat-' + (i + 1) +
+          '" style="width:' + (share * 100) + '%"></div></div></div>';
+      }).join("");
+    }
   }
 
   // ---------- Tela 2: séries ----------
@@ -333,8 +374,9 @@ DASH.render = (function () {
       if (changedScreens.length && DASH.rotation && DASH.rotation.enqueue) DASH.rotation.enqueue(changedScreens);
       return;
     }
-    kpis(pick(data, "kpis", block("kpis")), data.series && Object.keys(data.series).length ? data.series : DASH.sampleData.series);
-    indicadores(pick(data, "indicadores", $("indicadores")));
+    overview(pick(data, "kpis", block("kpis")), pick(data, "indicadores", block("indicadores")),
+      data.series && Object.keys(data.series).length ? data.series : DASH.sampleData.series,
+      pick(data, "produtos", null));
     seriesAll(data);
     portfolio(pick(data, "produtos", block("produtos")));
     pick(data, "produtos", block("empresas"));
@@ -348,9 +390,10 @@ DASH.render = (function () {
   function redraw() {
     Object.keys(charts).forEach(function (k) { charts[k].render(); });
     if (profileChart) profileChart.render();
+    if (ovChart) ovChart.render();
   }
   window.addEventListener("resize", redraw);
 
-  return { all: all, kpis: kpis, status: status, redraw: redraw,
+  return { all: all, status: status, redraw: redraw,
            onScreenChange: onScreenChange, screensWithBadges: screensWithBadges };
 })();

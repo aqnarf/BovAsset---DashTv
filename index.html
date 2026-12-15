@@ -10,29 +10,84 @@
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/screens-assessores.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
 </head>
 <body>
   <div id="stage">
     <div class="safe-area">
 
-      <main class="screens">
-        <!-- Data do dia e hora ao vivo (js/app.js), fixa em todas as telas -->
-        <div class="asof" data-slot="asof" hidden></div>
+      <!-- Barra do topo: marca e versão à esquerda; estado da planilha e relógio à direita -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-name">BovAsset</span>
+          <span class="brand-sep" aria-hidden="true"></span>
+          <span class="brand-context">
+            <span class="brand-title">Central de indicadores</span>
+            <span class="brand-sub" data-slot="mode-label">Recepção</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <!-- Estado da planilha (componente Footer de js/ui.js): selo no topo, como na referência -->
+          <footer class="footer">
+            <span class="footer-updated" data-slot="updated">Aguardando dados…</span>
+            <span class="footer-status">
+              <span class="last-key" data-slot="lastkey" hidden></span>
+              <span class="paused-badge">PAUSADO</span>
+              <span class="dots" data-slot="dots"></span>
+            </span>
+          </footer>
+          <span class="topbar-sep" aria-hidden="true"></span>
+          <!-- Data do dia e hora ao vivo (js/app.js) -->
+          <div class="asof" data-slot="asof" hidden></div>
+        </div>
+      </header>
 
-        <!-- Tela 1: KPIs -->
-        <section class="screen" data-screen="overview">
+      <!-- Abas: mostram em que tela a rotação está (não são menu). Controles do monitor à direita. -->
+      <nav class="tabs">
+        <div class="tabs-list" data-slot="tabs"></div>
+        <div class="tabs-tools">
+          <span class="footer-next" data-slot="next"></span>
+          <button type="button" class="refresh-btn" data-slot="refresh">↻ Atualizar <kbd>R</kbd></button>
+          <button type="button" class="refresh-btn fullscreen-btn" data-slot="fullscreen" aria-pressed="false">⛶ Tela cheia <kbd>verde · F</kbd></button>
+        </div>
+      </nav>
+
+      <main class="screens">
+
+        <!-- Tela 1: visão geral (níveis 1 e 2 da hierarquia) -->
+        <section class="screen" data-screen="overview" data-tab="Visão geral">
           <header class="screen-head">
-            <h1 class="screen-title">Visão geral</h1>
+            <div class="screen-head-text">
+              <p class="screen-eyebrow">BovAsset / Visão consolidada</p>
+              <h1 class="screen-title">Visão geral</h1>
+            </div>
+            <div class="screen-chips"><span class="chip is-active">Mês atual</span></div>
           </header>
-          <div class="kpi-grid" data-block="kpis" data-slot="kpis"></div>
-          <div class="indicator-strip" data-slot="indicadores"></div>
+          <div class="ov-grid">
+            <article class="card ov-main" data-block="kpis">
+              <div class="ov-hero-row">
+                <div class="ov-hero" data-slot="ov-hero"></div>
+                <div class="ov-second" data-slot="ov-second"></div>
+              </div>
+              <div class="ov-chart" data-block="ov-chart"><div data-slot="ov-chart"></div></div>
+              <div class="ov-breakdown" data-block="ov-breakdown" data-slot="ov-breakdown"></div>
+            </article>
+            <article class="card ov-side" data-block="indicadores">
+              <div class="ov-side-main" data-slot="ov-side-main"></div>
+              <div class="ov-side-grid" data-slot="ov-side-grid"></div>
+              <div class="ov-highlight" data-slot="ov-highlight" hidden></div>
+            </article>
+          </div>
         </section>
 
         <!-- Tela 2: evolução -->
-        <section class="screen" data-screen="evolution">
+        <section class="screen" data-screen="evolution" data-tab="Evolução">
           <header class="screen-head">
-            <h1 class="screen-title">Evolução</h1>
-            <p class="screen-subtitle">Últimos 12 meses</p>
+            <div class="screen-head-text">
+              <p class="screen-eyebrow">BovAsset / Tendência</p>
+              <h1 class="screen-title">Evolução</h1>
+            </div>
+            <div class="screen-chips"><span class="chip is-active">12 meses</span></div>
           </header>
           <div class="evo-grid">
             <div class="chart-card evo-main" data-block="serie-capital"><div data-slot="serie-capital"></div></div>
@@ -42,10 +97,13 @@
         </section>
 
         <!-- Tela 3: portfólio -->
-        <section class="screen" data-screen="portfolio">
+        <section class="screen" data-screen="portfolio" data-tab="Portfólio">
           <header class="screen-head">
-            <h1 class="screen-title">Portfólio · capital ativo</h1>
-            <p class="screen-subtitle" data-slot="portfolio-sub"></p>
+            <div class="screen-head-text">
+              <p class="screen-eyebrow">BovAsset / Composição</p>
+              <h1 class="screen-title">Portfólio · capital ativo</h1>
+            </div>
+            <div class="screen-chips"><span class="chip is-active" data-slot="portfolio-sub"></span></div>
           </header>
           <div class="split-grid split-grid--portfolio">
             <div class="panel" data-block="produtos">
@@ -60,21 +118,28 @@
         </section>
 
         <!-- Tela 4: assessoria -->
-        <section class="screen" data-screen="advisory">
+        <section class="screen" data-screen="advisory" data-tab="Assessoria">
           <header class="screen-head">
-            <h1 class="screen-title">Performance da assessoria</h1>
-            <p class="screen-subtitle">Captação por assessor</p>
+            <div class="screen-head-text">
+              <p class="screen-eyebrow">BovAsset / Comercial</p>
+              <h1 class="screen-title">Performance da assessoria</h1>
+            </div>
+            <div class="screen-chips"><span class="chip is-active">Captação por assessor</span></div>
           </header>
           <div class="panel panel--fill" data-block="assessores">
+            <h2 class="panel-title">Assessores e assessoria externa</h2>
             <div data-slot="assessores"></div>
           </div>
         </section>
 
         <!-- Tela 5: base de investidores -->
-        <section class="screen" data-screen="investors">
+        <section class="screen" data-screen="investors" data-tab="Investidores">
           <header class="screen-head">
-            <h1 class="screen-title">Base de investidores</h1>
-            <p class="screen-subtitle">Presença nacional e perfil da carteira</p>
+            <div class="screen-head-text">
+              <p class="screen-eyebrow">BovAsset / Perfil da base</p>
+              <h1 class="screen-title">Base de investidores</h1>
+            </div>
+            <div class="screen-chips"><span class="chip is-active">Presença nacional e perfil da carteira</span></div>
           </header>
           <div class="stat-row" data-block="presenca" data-slot="presenca"></div>
           <div class="split-grid investors-grid">
@@ -90,44 +155,35 @@
         </section>
 
         <!-- ===== Versão dos assessores (?modo=assessores): uma tela só, sem rotação. ===== -->
-        <section class="screen team" data-screen="team" data-mode="assessores">
+        <section class="screen team" data-screen="team" data-mode="assessores" data-tab="Equipe de assessores">
           <header class="screen-head">
-            <h1 class="screen-title">Equipe de assessores</h1>
-            <p class="screen-subtitle" data-slot="team-sub"></p>
+            <div class="screen-head-text">
+              <p class="screen-eyebrow">BovAsset / Uso interno</p>
+              <h1 class="screen-title">Equipe de assessores</h1>
+            </div>
+            <div class="screen-chips"><span class="chip is-active" data-slot="team-sub"></span></div>
           </header>
           <div class="team-grid">
-            <div class="team-col">
-              <div class="panel team-goal" data-block="goal"><div data-slot="goal"></div></div>
-              <div class="panel team-ranking" data-block="ranking">
+            <article class="card team-main">
+              <div class="team-goal" data-block="goal"><div data-slot="goal"></div></div>
+              <div class="team-ranking" data-block="ranking">
                 <h2 class="panel-title">Ranking do mês · captação e % da meta individual</h2>
                 <div data-slot="ranking"></div>
               </div>
-            </div>
-            <div class="team-col">
-              <div class="panel team-offers" data-block="ofertas">
+            </article>
+            <article class="card team-side">
+              <div class="team-offers" data-block="ofertas">
                 <h2 class="panel-title">Ofertas abertas</h2>
                 <div data-slot="ofertas"></div>
               </div>
-              <div class="panel team-notices" data-block="avisos">
+              <div class="team-notices" data-block="avisos">
                 <h2 class="panel-title">Agenda e avisos</h2>
                 <div data-slot="avisos"></div>
               </div>
-            </div>
+            </article>
           </div>
         </section>
       </main>
-
-      <footer class="footer">
-        <span class="footer-updated" data-slot="updated">Aguardando dados…</span>
-        <span class="footer-status">
-          <span class="last-key" data-slot="lastkey" hidden></span>
-          <span class="footer-next" data-slot="next"></span>
-          <button type="button" class="refresh-btn" data-slot="refresh">↻ Atualizar <kbd>R</kbd></button>
-          <button type="button" class="refresh-btn fullscreen-btn" data-slot="fullscreen" aria-pressed="false">⛶ Tela cheia <kbd>verde · F</kbd></button>
-          <span class="paused-badge">PAUSADO</span>
-          <span class="dots" data-slot="dots"></span>
-        </span>
-      </footer>
 
     </div>
   </div>

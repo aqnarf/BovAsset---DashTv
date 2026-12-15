@@ -125,6 +125,18 @@ window.DASH = window.DASH || {};
     this.root.hidden = dir === "none" && !o.context;
   };
 
+  // Número com a unidade em <span class="kpi-unit"> ("R$", "mi", "mil", "bi", "%"),
+  // para o CSS poder diminuir a unidade no número principal. O texto continua o mesmo.
+  var UNIT_RE = /^(R\$\s)?(.*?)(\s(?:mi|mil|bi)|%)?$/;
+  function setValueText(node, text) {
+    var m = UNIT_RE.exec(text);
+    while (node.firstChild) node.removeChild(node.firstChild);
+    if (!m || (!m[1] && !m[3])) { node.textContent = text; return; }
+    if (m[1]) node.appendChild(el("span", "kpi-unit kpi-unit--pre", m[1]));
+    node.appendChild(document.createTextNode(m[2]));
+    if (m[3]) node.appendChild(el("span", "kpi-unit kpi-unit--post", m[3]));
+  }
+
   /* ======================================================================
    * Card de KPI
    * data: { label, value, format, delta, deltaContext, invert, hint, spark: [números] }
@@ -154,7 +166,7 @@ window.DASH = window.DASH || {};
   KpiCard.prototype.update = function (d) {
     var before = this.value.textContent;
     this.label.textContent = d.label || "";
-    this.value.textContent = F.value(d.value, d.format);
+    setValueText(this.value, F.value(d.value, d.format));
     this.root.setAttribute("data-kpi", d.id || "");
     flagChange(this.value, before, this.value.textContent);
 
