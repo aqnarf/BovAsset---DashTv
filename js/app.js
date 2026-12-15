@@ -90,6 +90,8 @@
     });
     document.body.setAttribute("data-mode", DASH.mode);
     if (cfg.title) document.title = cfg.title;
+    const modeLabel = document.querySelector("[data-slot=mode-label]");
+    if (modeLabel && cfg.modeLabel) modeLabel.textContent = cfg.modeLabel;
 
     DASH.scale.init();
     DASH.rotation.init();

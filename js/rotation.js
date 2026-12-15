@@ -25,6 +25,7 @@ DASH.rotation = (function () {
 
   let screens = [];
   let dots = [];
+  let tabs = [];
   let index = 0;
   let paused = false;
   let timer = null;
@@ -42,6 +43,7 @@ DASH.rotation = (function () {
     index = (i + screens.length) % screens.length;
     screens.forEach(function (s, n) { s.classList.toggle("is-active", n === index); });
     dots.forEach(function (d, n) { d.classList.toggle("is-active", n === index); });
+    tabs.forEach(function (t, n) { t.classList.toggle("is-active", n === index); });
     if (DASH.render && DASH.render.onScreenChange) {
       DASH.render.onScreenChange(screens[index], prev !== screens[index] ? prev : null);
     }
@@ -121,6 +123,19 @@ DASH.rotation = (function () {
     const dotsEl = document.querySelector("[data-slot=dots]");
     dotsEl.innerHTML = screens.map(function () { return '<span class="dot"></span>'; }).join("");
     dots = Array.prototype.slice.call(dotsEl.children);
+
+    // Abas do topo: uma por tela (nome em data-tab). Mostram onde a rotação está; não são menu.
+    const tabsEl = document.querySelector("[data-slot=tabs]");
+    if (tabsEl) {
+      tabsEl.innerHTML = "";
+      tabs = screens.map(function (s) {
+        const t = document.createElement("span");
+        t.className = "tab";
+        t.textContent = s.getAttribute("data-tab") || "";
+        tabsEl.appendChild(t);
+        return t;
+      });
+    }
 
     index = home();
     show(index);

@@ -128,4 +128,13 @@
   --goal-track-h:        32px;    /* barra da meta do mês (versão dos assessores) */
   --color-updated:       #007b65; /* badge "atualizado" e borda do item que mudou */
   --font-size-hero-value: 144px; /* SEM VARIABLE: fs-144 */ /* número principal da visão geral (cabe "R$ 99,99 mi") */
+
+  /* ---------- Layout base (referência de 15/12): barra do topo, abas, cabeçalho e cards ---------- */
+  --topbar-h:            64px;
+  --tabs-h:              60px;
+  --font-size-page-title: 48px;   /* título da tela */
+  --font-size-eyebrow:   24px;    /* "BOVASSET / VISÃO CONSOLIDADA", "01 / CAPITAL ATIVO" */
+  --letter-spacing-eyebrow: 1px;
+  --color-accent-soft:   rgba(0, 123, 101, 0.08); /* fundo da faixa destacada e dos selos (accent a 8%) */
+  --unit-scale:          0.42;    /* "R$" e "mi" menores que o número no destaque */
 }
