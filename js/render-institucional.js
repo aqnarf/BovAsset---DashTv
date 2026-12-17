@@ -39,25 +39,25 @@ DASH.renderInstitucional = (function () {
   // Ao abrir, cada número conta de zero até o valor; quando a planilha muda um valor,
   // conta do valor anterior até o novo. Duração em config (countUpMs; 0 desliga).
   const shown = {};   // chave -> último valor mostrado
-  const anims = {};   // chave -> id do requestAnimationFrame em curso
-  const raf = window.requestAnimationFrame || function (cb) { return setTimeout(function () { cb(Date.now()); }, 33); };
-  const caf = window.cancelAnimationFrame || clearTimeout;
+  const anims = {};   // chave -> timer da contagem em curso
+  // Relógio próprio (setTimeout + Date.now) em vez de requestAnimationFrame: o rAF para quando
+  // a aba fica em segundo plano ou o navegador economiza energia, e o número ficaria em zero.
+  const FRAME_MS = 33;
   function ease(t) { return 1 - Math.pow(1 - t, 3); } // começa rápido e assenta devagar
   function countTo(key, to, draw) {
     const from = key in shown ? shown[key] : 0;
     const ms = cfg.countUpMs == null ? 1600 : cfg.countUpMs;
     shown[key] = to;
-    if (anims[key]) caf(anims[key]);
+    if (anims[key]) clearTimeout(anims[key]);
+    anims[key] = null;
     if (!ms || from === to) { draw(to); return; }
-    let t0 = null;
-    function frame(now) {
-      if (t0 === null) t0 = now;
-      const t = Math.min(1, (now - t0) / ms);
+    const t0 = Date.now();
+    function frame() {
+      const t = Math.min(1, (Date.now() - t0) / ms);
       draw(t < 1 ? from + (to - from) * ease(t) : to);
-      anims[key] = t < 1 ? raf(frame) : null;
+      anims[key] = t < 1 ? setTimeout(frame, FRAME_MS) : null;
     }
-    draw(from);
-    anims[key] = raf(frame);
+    frame();
   }
 
   // Cada bloco procura a linha da aba "Visão geral" pelo nome (cards e faixa juntos).
