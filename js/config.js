@@ -106,7 +106,9 @@ DASH.config.modes = {
     showAssessoria: true,
     // Máximo de linhas no portfólio e na tabela da assessoria (a tela é uma só)
     maxPortfolio: 7,
-    maxAssessores: 6
+    maxAssessores: 6,
+    // Meses no gráfico de barras do rendimento distribuído
+    rendimentoMeses: 6
   }
 };
 

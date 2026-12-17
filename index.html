@@ -135,10 +135,16 @@
           <div class="inst-main">
             <!-- Linha 1 · destaque: capital, rendimento e captação -->
             <div class="inst-band inst-band--a">
-              <div class="inst-block inst-block--hero" data-block="inst-capital">
-                <h2 class="inst-title">Capital ativo</h2>
-                <div class="inst-value inst-value--hero" data-slot="inst-capital"></div>
-                <div class="inst-tag" data-slot="inst-capital-delta" hidden></div>
+              <div class="inst-side">
+                <div class="inst-block inst-block--hero" data-block="inst-capital">
+                  <h2 class="inst-title">Capital ativo</h2>
+                  <div class="inst-value inst-value--hero" data-slot="inst-capital"></div>
+                  <div class="inst-tag" data-slot="inst-capital-delta" hidden></div>
+                </div>
+                <div class="inst-block inst-block--captacao" data-block="inst-captacao">
+                  <h2 class="inst-title">Captação</h2>
+                  <div class="inst-rows" data-slot="inst-captacao"></div>
+                </div>
               </div>
               <span class="inst-divider"></span>
               <div class="inst-side">
@@ -147,9 +153,12 @@
                   <div class="inst-value" data-slot="inst-rendimento"></div>
                   <p class="inst-hint" data-slot="inst-rendimento-hint"></p>
                 </div>
-                <div class="inst-block" data-block="inst-captacao">
-                  <h2 class="inst-title">Captação</h2>
-                  <div class="inst-rows" data-slot="inst-captacao"></div>
+                <div class="inst-block inst-block--bars" data-block="inst-rendimento-mes">
+                  <div class="inst-head">
+                    <span class="inst-note">Distribuído por mês</span>
+                    <span class="inst-note" data-slot="inst-rendimento-note"></span>
+                  </div>
+                  <div class="inst-vbars" data-slot="inst-rendimento-mes"></div>
                 </div>
               </div>
             </div>

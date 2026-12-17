@@ -212,6 +212,26 @@ DASH.renderInstitucional = (function () {
     box.innerHTML = svg + "</svg>";
   }
 
+  // ---------- Linha 1: rendimento distribuído por mês (barras verticais) ----------
+  function rendimentoMes(data) {
+    const box = $("inst-rendimento-mes"), note = $("inst-rendimento-note");
+    const series = data.series && data.series.rendimentos ? data.series : DASH.sampleData.series;
+    h.block("inst-rendimento-mes").classList.toggle("is-sample", series !== data.series && data !== DASH.sampleData);
+    const pts = ((series.rendimentos || {}).points || []).slice(-(cfg.rendimentoMeses || 6));
+    if (!pts.length) { box.innerHTML = ""; note.textContent = ""; return; }
+    let max = 0;
+    pts.forEach(function (p) { if (p.value > max) max = p.value; });
+    const last = pts[pts.length - 1];
+    note.textContent = "R$ " + moneyNum(last.value) + " em " + last.label.toLowerCase();
+    box.innerHTML = pts.map(function (p, i) {
+      const pct = max ? Math.max(2, p.value / max * 78) : 0; // sobra espaço para o valor em cima
+      return '<div class="inst-vbar' + (i === pts.length - 1 ? " is-last" : "") + '">' +
+        '<span class="inst-vbar-track"><span class="inst-vbar-value">' + h.esc(moneyNum(p.value)) + "</span>" +
+        '<span class="inst-vbar-fill" style="height:' + pct.toFixed(1) + '%"></span></span>' +
+        '<span class="inst-vbar-label">' + h.esc(p.label) + "</span></div>";
+    }).join("");
+  }
+
   // ---------- Linha 2: base de investidores ----------
   function investidores(data) {
     const r = lookup(data, "investidores");
@@ -283,20 +303,40 @@ DASH.renderInstitucional = (function () {
     }, function (r) { return pctText(r.value, 1); });
   }
 
+  // Foto do assessor: link direto de imagem ou link de compartilhamento do Google Drive.
+  function photoUrl(u) {
+    u = String(u || "").trim();
+    const m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/.exec(u);
+    if (m) return "https://lh3.googleusercontent.com/d/" + m[1] + "=w96-h96-c";
+    return /^https?:\/\//.test(u) ? u : "";
+  }
+  function initials(name) {
+    return String(name || "").split(/\s+/).filter(Boolean).slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
+  }
+  // Iniciais sempre por baixo; a foto cobre quando carrega (se o link falhar, some e ficam as iniciais).
+  function avatar(r) {
+    const src = photoUrl(r.foto);
+    return '<span class="inst-avatar"><span class="inst-avatar-ini">' + h.esc(initials(r.name)) + "</span>" +
+      (src ? '<img class="inst-avatar-img" alt="" src="' + h.esc(src) + '" onerror="this.parentNode.removeChild(this)">' : "") + "</span>";
+  }
+
   // ---------- Linha 3: performance da assessoria ----------
   function assessoria(data) {
     const all = h.pick(data, "assessores", h.block("inst-assessoria")) || [];
     const list = all.slice(0, cfg.maxAssessores || 6);
     const sum = function (k) { return all.reduce(function (a, r) { return a + (r[k] || 0); }, 0); };
     const m = function (v) { return "R$ " + moneyNum(v); };
-    const row = function (cls, c) {
+    const row = function (cls, c, person) {
       return '<div class="inst-trow ' + cls + '">' + c.map(function (x, i) {
-        return '<span class="inst-tcell' + (i === 2 ? " is-focus" : "") + '">' + h.esc(x) + "</span>";
+        const pic = i === 0 && person ? avatar(person) : "";
+        return '<span class="inst-tcell' + (i === 2 ? " is-focus" : "") + (pic ? " has-avatar" : "") + '">' + pic +
+          '<span class="inst-tcell-text">' + h.esc(x) + "</span></span>";
       }).join("") + "</div>";
     };
     $("inst-assessoria").innerHTML =
       row("is-head", ["Assessor", "Clientes", "Mês", "Ano", "Histórico"]) +
-      list.map(function (r) { return row("", [r.name, f.number(r.clientes), m(r.mes), m(r.ano), m(r.historico)]); }).join("") +
+      list.map(function (r) { return row("", [r.name, f.number(r.clientes), m(r.mes), m(r.ano), m(r.historico)], r); }).join("") +
       row("is-total", ["Consolidado", f.number(sum("clientes")), m(sum("mes")), m(sum("ano")), m(sum("historico"))]);
   }
 
@@ -334,6 +374,7 @@ DASH.renderInstitucional = (function () {
     capital(data);
     rendimento(data);
     captacao(data);
+    rendimentoMes(data);
     evolucao(data);
     investidores(data);
     perfil(data);

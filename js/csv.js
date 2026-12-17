@@ -233,7 +233,8 @@ DASH.csv = (function () {
       const n = k => { const v = toNumber(col(o, k)); return isNaN(v) ? 0 : v; };
       model.assessores.push({ id: slug(o._first), name: o._first,
         clientes: n(["clientes"]), mes: n(["captacao no mes", "mes"]),
-        ano: n(["captacao no ano", "ano"]), historico: n(["captacao historica", "historico"]) });
+        ano: n(["captacao no ano", "ano"]), historico: n(["captacao historica", "historico"]),
+        foto: col(o, ["foto", "foto url", "url da foto", "imagem"]) || "" });
     });
 
     records(tabs.presenca).forEach(o => {

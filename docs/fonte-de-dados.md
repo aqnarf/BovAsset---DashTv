@@ -12,11 +12,13 @@ Uma aba por bloco, uma linha por item, cabeçalhos em português. A dash acha as
 | Visão geral | Nome · Onde (`Card` ou `Faixa`) · Valor · Mês anterior · Formato · Descrição | 1 |
 | Evolução mensal | Mês (`AAAA-MM`) · Capital ativo (R$) · Investidores · Rendimentos distribuídos (R$) | 2 |
 | Portfólio | Modelo · Empresa · Capital ativo (R$) | 3 |
-| Assessoria | Assessor · Clientes · Captação no mês (R$) · Captação no ano (R$) · Captação histórica (R$) | 4 |
+| Assessoria | Assessor · Clientes · Captação no mês (R$) · Captação no ano (R$) · Captação histórica (R$) · Foto (opcional) | 4 |
 | Presença | Indicador · Valor · Complemento | 5 |
 | Regiões | Região · Participação | 5 |
 | Perfil da carteira | Faixa de aplicação · Participação | 5 |
 | Atualização | Campo · Valor (não é mais exibida: o topo mostra a data e a hora do dia, ao vivo) | — |
+
+Foto (aba Assessoria, opcional, usada na versão `?modo=institucional`): link de uma imagem pública (termina em .jpg/.png) ou link de compartilhamento do Google Drive com "qualquer pessoa com o link". Sem foto, aparecem as iniciais.
 
 Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `Percentual com sinal`. Valores podem estar formatados no Sheets (R$, %): a dash entende "R$ 8.450.000,00" e "58,0%". Cada aba é lida pelo endpoint `gviz` do Google (`/gviz/tq?tqx=out:csv&sheet=<aba>`). Aba que falhar mostra o exemplo naquele bloco, com a etiqueta "exemplo".
 
