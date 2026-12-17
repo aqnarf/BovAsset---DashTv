@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/screens.css">
-  <link rel="stylesheet" href="css/screens-assessores.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/screens-institucional.css">
+  <link rel="stylesheet" href="css/screens-assessores.css">
 </head>
 <body>
   <div id="stage">
@@ -91,30 +91,68 @@
         </section>
 
         <!-- ===== Versão dos assessores (?modo=assessores): uma tela só, sem rotação. ===== -->
-        <section class="screen team" data-screen="team" data-mode="assessores">
-          <header class="screen-head">
-            <h1 class="screen-title">Equipe de assessores</h1>
-            <p class="screen-subtitle" data-slot="team-sub"></p>
+        <section class="screen inst team" data-screen="team" data-mode="assessores">
+          <header class="inst-header">
+            <div class="inst-brand">
+              <img class="inst-logo" src="img/logo-bovasset.svg" alt="BovAsset">
+              <span class="inst-divider"></span>
+              <span class="inst-label" data-slot="inst-label"></span>
+            </div>
+            <div class="inst-when">
+              <span class="inst-date" data-slot="inst-date"></span>
+              <span class="inst-divider"></span>
+              <span class="inst-clock"><span class="inst-time" data-slot="inst-time"></span><span class="inst-tz">Brasília</span></span>
+            </div>
           </header>
-          <div class="team-grid">
-            <div class="team-col">
-              <div class="panel team-goal" data-block="goal"><div data-slot="goal"></div></div>
-              <div class="panel team-ranking" data-block="ranking">
-                <h2 class="panel-title">Ranking do mês · captação e % da meta individual</h2>
-                <div data-slot="ranking"></div>
+
+          <div class="inst-main">
+            <!-- Linha 1 · meta do mês da equipe -->
+            <div class="inst-band inst-band--a" data-block="goal">
+              <div class="inst-block inst-block--hero">
+                <h2 class="inst-title" data-slot="goal-title">Meta do mês · captado pela equipe</h2>
+                <div class="inst-value inst-value--hero" data-slot="goal-value"></div>
+                <div class="goal-line">
+                  <div class="inst-tag" data-slot="goal-status" hidden></div>
+                  <span class="inst-hint" data-slot="goal-of"></span>
+                </div>
+              </div>
+              <span class="inst-divider"></span>
+              <div class="inst-block goal-side">
+                <div class="goal-track" data-slot="goal-track"></div>
+                <div class="inst-rows" data-slot="goal-stats"></div>
               </div>
             </div>
-            <div class="team-col">
-              <div class="panel team-offers" data-block="ofertas">
-                <h2 class="panel-title">Ofertas abertas</h2>
-                <div data-slot="ofertas"></div>
+
+            <div class="inst-rule"></div>
+
+            <!-- Linha 2 · ranking | ofertas e avisos -->
+            <div class="inst-band inst-band--team">
+              <div class="inst-block" data-block="ranking">
+                <div class="inst-head">
+                  <h2 class="inst-title">Ranking do mês</h2>
+                  <span class="inst-note">Captação e % da meta individual</span>
+                </div>
+                <div class="team-rank" data-slot="ranking"></div>
               </div>
-              <div class="panel team-notices" data-block="avisos">
-                <h2 class="panel-title">Agenda e avisos</h2>
-                <div data-slot="avisos"></div>
+              <span class="inst-divider"></span>
+              <div class="inst-block team-right">
+                <div class="inst-block" data-block="ofertas">
+                  <h2 class="inst-title">Ofertas abertas</h2>
+                  <div class="team-offers" data-slot="ofertas"></div>
+                </div>
+                <div class="inst-rule inst-rule--inner"></div>
+                <div class="inst-block" data-block="avisos">
+                  <h2 class="inst-title">Agenda e avisos</h2>
+                  <div class="team-notices" data-slot="avisos"></div>
+                </div>
               </div>
             </div>
           </div>
+
+          <footer class="inst-footer">
+            <span class="inst-brandline">BovAsset Intelligence<span class="inst-status" data-slot="inst-status" hidden></span></span>
+            <span class="inst-version" data-slot="inst-version"></span>
+          </footer>
         </section>
 
         <!-- ===== Nova versão do Figma (?modo=institucional): uma tela só, com topo e rodapé próprios. ===== -->

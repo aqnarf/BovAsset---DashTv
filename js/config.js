@@ -91,7 +91,10 @@ DASH.config.modes = {
     maxOffers: 3,
     maxNotices: 3,
     // Máximo de assessores no ranking (os demais entram só na linha "Equipe")
-    maxRanking: 6
+    maxRanking: 6,
+    // Topo e rodapé no layout novo (o mesmo da versão institucional)
+    headerLabel: "Equipe de assessores",
+    versionLabel: "v.0.0 Alpha"
   },
 
   // Nova versão do Figma (frame "dash"): ?modo=institucional. Uma tela só, sem rotação.

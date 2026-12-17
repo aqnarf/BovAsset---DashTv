@@ -13,7 +13,8 @@
   src: url("../fonts/fahkwang-medium-latin.woff2") format("woff2");
 }
 
-body[data-mode=institucional] {
+body[data-mode=institucional],
+body[data-mode=assessores] {
   --inst-font-num:     "Fahkwang", var(--font-family);
   --inst-bg:           #ffffff;  /* background/bg-primary */
   --inst-border:       #e6e3de;  /* border/border-default */
@@ -34,9 +35,12 @@ body[data-mode=institucional] {
 }
 
 /* Ocupa o palco inteiro: o topo e o rodapé são os do Figma, não os padrão. */
-body[data-mode=institucional] .safe-area { top: 0; right: 0; bottom: 0; left: 0; }
+body[data-mode=institucional] .safe-area,
+body[data-mode=assessores] .safe-area { top: 0; right: 0; bottom: 0; left: 0; }
 body[data-mode=institucional] .footer,
-body[data-mode=institucional] .asof { display: none; }
+body[data-mode=institucional] .asof,
+body[data-mode=assessores] .footer,
+body[data-mode=assessores] .asof { display: none; }
 
 .inst {
   gap: 0;
