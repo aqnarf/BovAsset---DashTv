@@ -70,10 +70,11 @@ DASH.config = {
 
 /*
  * VERSÕES DA DASH
- * O mesmo link serve às duas versões. Sem parâmetro: versão da recepção (acima).
+ * O mesmo link serve a todas as versões. Sem parâmetro: versão institucional (Figma "dash",
+ * uma tela, mesmos dados da recepção); ?modo=institucional dá no mesmo.
  * Com ?modo=assessores no fim do link: versão interna, com as telas e as abas abaixo
  * (mesma planilha, abas próprias). Ex.: https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores
- * Com ?modo=institucional: nova versão do Figma (uma tela, mesmos dados da recepção).
+ * Com ?modo=recepcao: versão antiga da recepção (telas em rotação, config acima).
  */
 DASH.config.modes = {
   assessores: {
@@ -94,7 +95,10 @@ DASH.config.modes = {
     maxRanking: 6,
     // Topo e rodapé no layout novo (o mesmo da versão institucional)
     headerLabel: "Equipe de assessores",
-    versionLabel: "v.0.0 Alpha"
+    versionLabel: "v.0.0 Alpha",
+    // Entrada leve dos itens na 1ª exibição (ms por item; 0 desliga) e intervalo entre blocos
+    enterMs: 700,
+    enterStepMs: 90
   },
 
   // Nova versão do Figma (frame "dash"): ?modo=institucional. Uma tela só, sem rotação.
@@ -109,6 +113,9 @@ DASH.config.modes = {
     countUpMs: 1600,
     // Espera antes da 1ª contagem, para a tela terminar de aparecer (ms)
     countUpDelayMs: 500,
+    // Entrada leve dos itens na 1ª exibição (ms por item; 0 desliga) e intervalo entre blocos
+    enterMs: 700,
+    enterStepMs: 90,
     // Bloco "Performance da assessoria" (dado interno: false tira da tela)
     showAssessoria: true,
     // Máximo de linhas no portfólio e na tabela da assessoria (a tela é uma só)
@@ -119,13 +126,17 @@ DASH.config.modes = {
   }
 };
 
-// Versão ativa: "publico" (padrão) ou uma das chaves de modes. Aceita também ?modo=interno.
+// Versão ativa. Sem parâmetro (link padrão): "institucional", a versão do Figma.
+// A recepção antiga (com rotação de telas) fica em ?modo=recepcao (internamente "publico").
+// Aceita também ?modo=interno (assessores) e ?modo=institucional (igual ao padrão).
+DASH.defaultMode = "institucional";
 DASH.mode = (function () {
   const q = typeof location !== "undefined" ? location.search : "";
   const m = /[?&]modo=([\w-]+)/.exec(q);
   let k = m ? m[1].toLowerCase() : "";
   if (k === "interno" || k === "interna" || k === "assessor") k = "assessores";
-  return DASH.config.modes[k] ? k : "publico";
+  if (k === "recepcao" || k === "publico" || k === "antiga") return "publico";
+  return DASH.config.modes[k] ? k : DASH.defaultMode;
 })();
 if (DASH.mode !== "publico") {
   const over = DASH.config.modes[DASH.mode];

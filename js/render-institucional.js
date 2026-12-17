@@ -342,6 +342,54 @@ DASH.renderInstitucional = (function () {
     if (cfg.showAssessoria === false) document.body.classList.add("inst-sem-assessoria");
     tick();
     setInterval(tick, 1000);
+    // Esconde o conteúdo até a entrada (com limite, caso a planilha nunca responda)
+    if (cfg.enterMs !== 0) {
+      document.body.classList.add("inst-pre");
+      setTimeout(function () { document.body.classList.remove("inst-pre"); }, 10000);
+    }
+  }
+
+  // Entrada leve, só na 1ª vez que os dados aparecem: blocos sobem e surgem em sequência,
+  // e as linhas/barras de cada bloco logo depois. As próximas atualizações não animam.
+  const ENTER_ITEMS = ".inst-row, .inst-trow, .inst-bar, .inst-vbar, .inst-stat, .inst-legend-item, " +
+    ".rank-row, .offer, .notice";
+  let entered = false;
+  function enter() {
+    if (entered) return;
+    entered = true;
+    const total = cfg.enterMs == null ? 700 : cfg.enterMs;
+    if (!total) return;
+    const step = cfg.enterStepMs == null ? 90 : cfg.enterStepMs;
+    const itemStep = 45;
+    const els = [];
+    function mark(el, delay) {
+      el.style.animationDuration = total + "ms";
+      el.style.animationDelay = delay + "ms";
+      el.classList.add("inst-enter");
+      els.push(el);
+    }
+    const blocks = Array.prototype.filter.call(document.querySelectorAll(".inst-main .inst-block"), function (b) {
+      return !b.querySelector(".inst-block");
+    });
+    let last = 0;
+    blocks.forEach(function (b, i) {
+      const d = i * step;
+      mark(b, d);
+      Array.prototype.forEach.call(b.querySelectorAll(ENTER_ITEMS), function (el, j) {
+        const dj = d + 150 + Math.min(j, 10) * itemStep;
+        mark(el, dj);
+        if (dj > last) last = dj;
+      });
+      if (d > last) last = d;
+    });
+    document.body.classList.remove("inst-pre");
+    setTimeout(function () {
+      els.forEach(function (el) {
+        el.classList.remove("inst-enter");
+        el.style.animationDuration = "";
+        el.style.animationDelay = "";
+      });
+    }, last + total + 200);
   }
 
   // Enquanto a 1ª leitura da planilha não termina, a dash mostraria o exemplo e depois
@@ -356,7 +404,7 @@ DASH.renderInstitucional = (function () {
     if (!firstAt) firstAt = Date.now() + (cfg.countUpDelayMs == null ? 500 : cfg.countUpDelayMs);
     const wait = firstAt - Date.now();
     if (wait > 0) { pending = data; setTimeout(function () { if (pending === data) draw(data); }, wait); return; }
-    if (custom) { custom(data); return; }
+    if (custom) { custom(data); enter(); return; }
     capital(data);
     rendimento(data);
     captacao(data);
@@ -367,6 +415,7 @@ DASH.renderInstitucional = (function () {
     portfolio(data);
     presenca(data);
     if (cfg.showAssessoria !== false) assessoria(data);
+    enter();
   }
 
   function all(data, helpers, drawFn) {

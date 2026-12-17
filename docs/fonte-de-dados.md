@@ -25,7 +25,7 @@ Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `
 ## Versão dos assessores (`?modo=assessores`)
 
 Versão interna da dash, para a TV da equipe. Mesmo link do Pages com `?modo=assessores` no fim:
-`https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores`. Sem o parâmetro, a TV mostra a versão da recepção.
+`https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores`. Sem o parâmetro, a TV mostra a versão padrão (Performance institucional); a recepção antiga fica em `?modo=recepcao`.
 
 É **uma tela só**, sem rotação, com quatro blocos: meta do mês da equipe, ranking, ofertas abertas e agenda/avisos.
 
