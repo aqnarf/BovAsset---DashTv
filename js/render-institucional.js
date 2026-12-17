@@ -350,11 +350,13 @@ DASH.renderInstitucional = (function () {
   let loading = true;
   let pending = null;
   let firstAt = 0;
+  let custom = null; // outra versão (assessores) desenha o próprio conteúdo
   function draw(data) {
     pending = null;
     if (!firstAt) firstAt = Date.now() + (cfg.countUpDelayMs == null ? 500 : cfg.countUpDelayMs);
     const wait = firstAt - Date.now();
     if (wait > 0) { pending = data; setTimeout(function () { if (pending === data) draw(data); }, wait); return; }
+    if (custom) { custom(data); return; }
     capital(data);
     rendimento(data);
     captacao(data);
@@ -367,8 +369,9 @@ DASH.renderInstitucional = (function () {
     if (cfg.showAssessoria !== false) assessoria(data);
   }
 
-  function all(data, helpers) {
+  function all(data, helpers, drawFn) {
     h = helpers;
+    custom = drawFn || null;
     start();
     if (loading) { pending = data; return; }
     draw(data);
@@ -388,5 +391,7 @@ DASH.renderInstitucional = (function () {
     el.hidden = !text;
   }
 
-  return { all: all, status: status };
+  // Para a versão dos assessores: contagem e valores no mesmo formato
+  function countBig(el, key, value) { bigValue(el, key, value); }
+  return { all: all, status: status, countBig: countBig, moneyNum: moneyNum };
 })();

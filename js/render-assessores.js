@@ -43,10 +43,10 @@ DASH.renderAssessores = (function () {
 
   function pct(v) { return f.number(v * 100, 0) + "%"; }
 
-  // ---------- Meta do mês da equipe ----------
+  function money(v) { return "R$ " + DASH.renderInstitucional.moneyNum(v); }
+
+  // ---------- Meta do mês da equipe (linha 1) ----------
   function goal(list) {
-    const el = h.$("goal");
-    if (!el) return;
     const meta = list.reduce(function (a, r) { return a + r.meta; }, 0);
     const mes = list.reduce(function (a, r) { return a + r.mes; }, 0);
     const bd = businessDays();
@@ -57,65 +57,54 @@ DASH.renderAssessores = (function () {
     const perDay = bd.remaining ? falta / bd.remaining : falta;
     const hit = meta > 0 && mes >= meta;
 
+    h.$("goal-title").textContent = "Meta de " + MESES_LONGOS[f.brasilia().getUTCMonth()] + " · captado pela equipe (" +
+      list.length + " assessores)";
+    DASH.renderInstitucional.countBig(h.$("goal-value"), "goal", mes);
+    h.$("goal-of").textContent = "de " + money(meta) + " · " + pct(done) + " da meta";
+
+    const tag = h.$("goal-status");
+    tag.className = "inst-tag " + (hit ? "is-up" : gap >= 0 ? "is-up" : "is-down");
+    tag.innerHTML = '<span class="inst-tag-icon">' + (hit ? "✓" : gap >= 0 ? "▲" : "▼") + "</span>" +
+      '<span class="inst-tag-text">' + (hit ? "Meta batida" : h.esc(money(Math.abs(gap))) + (gap >= 0 ? " à frente do ritmo" : " atrás do ritmo")) + "</span>";
+    tag.hidden = !meta;
+
+    h.$("goal-track").innerHTML = '<div class="goal-fill' + (hit ? " is-hit" : "") + '" style="width:' + Math.min(1, done) * 100 + '%"></div>' +
+      (hit ? "" : '<div class="goal-pace" style="left:' + pace * 100 + '%"><span class="goal-pace-label">ritmo de hoje</span></div>');
+
     const stats = [
-      hit ? { label: "Acima da meta", value: f.currency(mes - meta) } : { label: "Falta para a meta", value: f.currency(falta) },
-      hit ? null : { label: "Ritmo por dia útil", value: f.currency(perDay), focus: true },
-      { label: "Dias úteis restantes", value: bd.remaining + " de " + bd.total }
+      hit ? ["Acima da meta", money(mes - meta)] : ["Falta para a meta", money(falta)],
+      hit ? null : ["Ritmo necessário por dia útil", money(perDay)],
+      ["Dias úteis restantes", bd.remaining + " de " + bd.total]
     ].filter(Boolean);
-
-    el.innerHTML =
-      '<div class="goal-top"><div class="goal-label">Meta do mês · captado pela equipe</div>' +
-      '<div class="goal-status ' + (hit ? "is-hit" : gap >= 0 ? "is-ahead" : "is-behind") + '">' +
-      (hit ? "✓ Meta batida" : gap >= 0 ? "▲ " + h.esc(f.currency(gap)) + " à frente do ritmo"
-        : "▼ " + h.esc(f.currency(-gap)) + " atrás do ritmo") + "</div></div>" +
-      '<div class="goal-line"><span class="goal-value">' + h.esc(f.currency(mes)) + "</span>" +
-      '<span class="goal-of">de ' + h.esc(f.currency(meta)) + " · <strong>" + pct(done) + "</strong></span></div>" +
-      '<div class="goal-track"><div class="goal-fill' + (hit ? " is-hit" : "") + '" style="width:' + Math.min(1, done) * 100 + '%"></div>' +
-      (hit ? "" : '<div class="goal-pace" style="left:' + pace * 100 + '%"></div>') + "</div>" +
-      '<div class="goal-stats">' + stats.map(function (s) {
-        return '<div class="goal-stat' + (s.focus ? " is-focus" : "") + '"><div class="goal-stat-label">' + h.esc(s.label) +
-          '</div><div class="goal-stat-value">' + h.esc(s.value) + "</div></div>";
-      }).join("") + "</div>";
-
-    const sub = h.$("team-sub");
-    if (sub) sub.textContent = MESES_LONGOS[f.brasilia().getUTCMonth()] + " · " + list.length + " assessores";
-    h.mark(h.block("goal"), "meta:equipe", [meta, mes], el.querySelector(".goal-label"));
+    h.$("goal-stats").innerHTML = stats.map(function (r) {
+      return '<div class="inst-row"><span class="inst-row-label">' + h.esc(r[0]) + '</span><span class="inst-row-value">' + h.esc(r[1]) + "</span></div>";
+    }).join("");
+    h.mark(h.block("goal"), "meta:equipe", [meta, mes], h.$("goal-title"));
   }
 
-  // ---------- Ranking ----------
-  let rankTable = null;
+  // ---------- Ranking (linha 2, esquerda) ----------
   function ranking(list) {
     const el = h.$("ranking");
     if (!el) return;
-    if (!rankTable) {
-      rankTable = new DASH.ui.Table(el, [
-        { key: "pos", label: "#", cls: "is-pos" },
-        { key: "name", label: "Assessor", cls: "is-strong is-name", render: function (td, v) {
-          td.innerHTML = DASH.photos.html(v.name, v.foto, "avatar", v.i) + '<span class="name-text">' + h.esc(v.name) + "</span>";
-        } },
-        { key: "mes", label: "Captação", format: "currency", cls: "is-focus" },
-        { key: "done", label: "% da meta", cls: "is-progress", render: function (td, v) {
-          if (v == null) { td.textContent = "—"; return; }
-          const t = document.createElement("div"); t.className = "mini-track";
-          const b = document.createElement("div"); b.className = "mini-fill" + (v >= 1 ? " is-hit" : "");
-          b.style.width = Math.min(1, v) * 100 + "%";
-          t.appendChild(b); td.appendChild(t);
-          const s = document.createElement("span"); s.className = "progress-value"; s.textContent = pct(v);
-          td.appendChild(s);
-        } }
-      ]);
-    }
     const sorted = list.slice().sort(function (a, b) { return b.mes - a.mes; }).slice(0, cfg.maxRanking || 6);
-    const rows = rankTable.update(sorted.map(function (r, i) {
-      return { pos: (i + 1) + "º", name: { name: r.name, foto: r.foto, i: i }, mes: r.mes, done: r.meta ? r.mes / r.meta : null };
-    }), null);
-    sorted.forEach(function (r, i) {
-      rows[i].classList.toggle("is-podium", i < 3);
-      h.mark(rows[i], "ranking:" + r.id, [r.name, r.meta, r.mes], rows[i].children[1]);
+    el.innerHTML = '<div class="rank-row is-head"><span>#</span><span>Assessor</span><span class="is-num">Captação</span><span>% da meta</span></div>' +
+      sorted.map(function (r, i) {
+        const d = r.meta ? r.mes / r.meta : null;
+        return '<div class="rank-row' + (i < 3 ? " is-podium" : "") + '">' +
+          '<span class="rank-pos">' + (i + 1) + "º</span>" +
+          '<span class="rank-name">' + DASH.photos.html(r.name, r.foto, "rank-avatar", i) + '<span class="rank-name-text">' + h.esc(r.name) + "</span></span>" +
+          '<span class="rank-value is-num">' + h.esc(money(r.mes)) + "</span>" +
+          '<span class="rank-progress">' + (d == null ? "—" :
+            '<span class="inst-bar-track"><span class="inst-bar-fill' + (d >= 1 ? " is-hit" : "") + '" style="width:' + Math.min(1, d) * 100 + '%"></span></span>' +
+            '<span class="rank-pct">' + pct(d) + "</span>") + "</span></div>";
+      }).join("");
+    Array.prototype.forEach.call(el.querySelectorAll(".rank-row:not(.is-head)"), function (row, i) {
+      const r = sorted[i];
+      h.mark(row, "ranking:" + r.id, [r.name, r.meta, r.mes], row.querySelector(".rank-name"));
     });
   }
 
-  // ---------- Ofertas abertas ----------
+  // ---------- Ofertas abertas (linha 2, direita) ----------
   function offers(list) {
     const el = h.$("ofertas");
     if (!el) return;
@@ -130,10 +119,10 @@ DASH.renderAssessores = (function () {
         x.days === 1 ? "encerra amanhã" : "encerra em " + x.days + " dias";
       const isUrgent = x.days !== null && x.days <= urgent;
       return '<div class="offer' + (isUrgent ? " is-urgent" : "") + '">' +
-        '<span class="offer-name">' + h.esc(o.name) + "</span>" +
-        '<div class="mini-track offer-track"><div class="mini-fill" style="width:' + Math.min(1, share) * 100 + '%"></div></div>' +
+        '<span class="offer-name">' + h.esc(o.name) + (o.company ? '<span class="offer-company">' + h.esc(o.company) + "</span>" : "") + "</span>" +
+        '<span class="inst-bar-track offer-track"><span class="inst-bar-fill" style="width:' + Math.min(1, share) * 100 + '%"></span></span>' +
         '<span class="offer-pct">' + (o.limite ? pct(share) : "") + "</span>" +
-        '<div class="offer-foot">' + h.esc(f.currency(o.captado)) + (o.limite ? " de " + h.esc(f.currency(o.limite)) : "") +
+        '<div class="offer-foot">' + h.esc(money(o.captado)) + (o.limite ? " de " + h.esc(money(o.limite)) : "") +
         (when ? ' · <span class="offer-when">' + h.esc(when) + "</span>" : "") + "</div>" +
         "</div>";
     }).join("") || '<div class="empty-note">Nenhuma oferta aberta no momento</div>';

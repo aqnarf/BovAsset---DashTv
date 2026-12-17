@@ -318,7 +318,7 @@ DASH.render = (function () {
       footer.updated.textContent = s.loading ? "Carregando dados…" : "⚠ Sem conexão com a planilha";
       if (s.loading) footer.updated.className = "footer-updated";
     }
-    if (DASH.mode === "institucional" && DASH.renderInstitucional) DASH.renderInstitucional.status(s, stale);
+    if ((DASH.mode === "institucional" || DASH.mode === "assessores") && DASH.renderInstitucional) DASH.renderInstitucional.status(s, stale);
     footer.setSource(s && s.simulated ? "Simulação de atualização (?simular=1)" : s && s.sample ? "Dados de exemplo" : "");
   }
 
@@ -335,7 +335,9 @@ DASH.render = (function () {
       return;
     }
     if (DASH.mode === "assessores" && DASH.renderAssessores) {
-      DASH.renderAssessores.all(data, { $: $, mark: mark, pick: pick, block: block, esc: esc, initials: initials });
+      // Mesmo topo, rodapé e espera da 1ª leitura da versão institucional; o conteúdo é o dos assessores.
+      const helpers = { $: $, mark: mark, pick: pick, block: block, esc: esc, initials: initials };
+      DASH.renderInstitucional.all(data, helpers, function (d) { DASH.renderAssessores.all(d, helpers); });
       if (changedScreens.length && DASH.rotation && DASH.rotation.enqueue) DASH.rotation.enqueue(changedScreens);
       return;
     }

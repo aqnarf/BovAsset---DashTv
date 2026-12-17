@@ -1,105 +1,95 @@
 /*
- * VERSÃO DOS ASSESSORES (?modo=assessores): uma tela só com meta, ranking, ofertas e avisos.
- * Carregado depois de screens.css. Usa só tokens de tokens.css.
+ * VERSÃO DOS ASSESSORES (?modo=assessores) no layout novo (o mesmo da versão institucional).
+ * Topo, rodapé, faixas, títulos, linhas e tags vêm de css/screens-institucional.css;
+ * aqui só o que é desta versão: meta do mês, ranking, ofertas e avisos.
  * Todo texto é de uma linha e corta com "…": nada vaza dos blocos.
  */
 
-/* Uma tela só: sem bolinhas de navegação no rodapé */
-body[data-mode=assessores] .dots { display: none; }
-
-.team-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: var(--space-3);
-  min-height: 0;
-}
-.team-col { display: flex; flex-direction: column; gap: var(--space-3); min-height: 0; min-width: 0; }
-.team .panel { overflow: hidden; padding: var(--space-3) var(--space-5); gap: var(--space-2); }
-.team-ranking, .team-offers, .team-notices { flex: 1; }
-.team-notices { flex: 1.15; }
-.team .panel-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.team .panel-title, .team .goal-label { font-size: var(--font-size-caption); color: var(--color-text-2); }
+/* ---------- Faixas: meta em cima, ranking | ofertas e avisos embaixo ---------- */
+.team .inst-band--team { flex: 1; min-height: 0; }
+.team .inst-band--team > .inst-block { min-height: 0; overflow: hidden; }
+.team .inst-band--team > .inst-block:first-child { flex: 1.15; }
+.team-right { gap: 0; }
+.team-right > .inst-block { align-self: stretch; min-height: 0; }
+.team-right > [data-block=ofertas] { flex: 1.1; }
+.team-right > [data-block=avisos] { flex: 1; }
+.inst-rule--inner { align-self: stretch; margin: 20px 0; }
+.team .inst-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* ---------- Meta do mês ---------- */
-.team-goal { flex: none; }
-.team-goal > [data-slot] { gap: var(--space-2); }
-.goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); white-space: nowrap; }
-.goal-status { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); }
-.goal-status.is-ahead, .goal-status.is-hit { color: var(--color-positive); }
-.goal-status.is-behind { color: var(--color-negative); }
-.goal-line { display: flex; align-items: baseline; gap: var(--space-3); white-space: nowrap; }
-.goal-value {
-  font-size: var(--font-size-kpi);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-display);
-  line-height: var(--line-height-tight);
-}
-.goal-of { font-size: var(--font-size-body); color: var(--color-text-muted); }
-.goal-of strong { color: var(--color-text); font-weight: var(--font-weight-bold); }
-.goal-track { position: relative; height: var(--goal-track-h); background: var(--color-surface-2); border-radius: var(--radius-sm); }
-.goal-fill { height: 100%; background: var(--color-accent); border-radius: var(--radius-sm); }
-.goal-fill.is-hit { background: var(--color-positive); }
-/* Marcador de onde a equipe deveria estar hoje (dias úteis passados / total) */
-.goal-pace {
+.goal-line { display: flex; align-items: center; gap: 20px; margin-top: -1px; white-space: nowrap; }
+.goal-line .inst-hint { margin: 0; font-size: 18px; line-height: 26px; }
+.goal-side { justify-content: flex-start; gap: 22px; padding-top: 40px; }
+.goal-track { position: relative; flex: none; align-self: stretch; height: 12px; background: var(--inst-border); }
+.goal-fill { height: 100%; background: var(--inst-teal-700); }
+.goal-fill.is-hit { background: var(--inst-teal-400); }
+/* Onde a equipe deveria estar hoje (dias úteis passados / total) */
+.goal-pace { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; background: var(--inst-teal-950); }
+.goal-pace-label {
   position: absolute;
-  top: calc(-1 * var(--space-1));
-  bottom: calc(-1 * var(--space-1));
-  width: var(--focus-width);
-  margin-left: calc(var(--focus-width) / -2);
-  background: var(--color-text);
-  border-radius: var(--radius-sm);
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--inst-neutral-700);
+  white-space: nowrap;
 }
-.goal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding-top: var(--space-1); }
-.goal-stat { min-width: 0; }
-.goal-stat-label, .goal-stat-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.goal-stat-label { font-size: var(--font-size-caption); color: var(--color-text-muted); }
-.goal-stat-value { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); }
-.goal-stat.is-focus .goal-stat-value { color: var(--color-accent); }
+.goal-side .inst-rows { gap: 10px; }
+.team .inst-tag.is-down .inst-tag-icon { color: var(--inst-negative); }
 
 /* ---------- Ranking ---------- */
-[data-slot=ranking] { --dtable-cols: 56px minmax(0, 1fr) 180px 220px; }
-[data-slot=ranking] .dtable { flex: 1; }
-[data-slot=ranking] .dtable-row:not(.dtable-head) { min-height: 0; flex: 1; }
-[data-slot=ranking] .dtable-row:not(.dtable-head) .dtable-cell.is-focus { color: var(--color-accent); }
-[data-slot=ranking] .avatar { flex: none; width: var(--space-6); height: var(--space-6); }
-.name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.dtable-cell.is-pos { color: var(--color-text-muted); }
-.dtable-row.is-podium .dtable-cell.is-pos { color: var(--color-accent); font-weight: var(--font-weight-bold); }
-.dtable-cell.is-progress { display: grid; grid-template-columns: 1fr 80px; align-items: center; column-gap: var(--space-2); }
-.dtable-cell.is-progress .mini-track { height: var(--space-2); }
-.dtable-row:not(.dtable-head) .is-progress .mini-fill { background: var(--color-accent); }
-.dtable-row:not(.dtable-head) .is-progress .mini-fill.is-hit { background: var(--color-positive); }
-.progress-value { text-align: right; }
+.team-rank { align-self: stretch; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.rank-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 150px 220px;
+  column-gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid var(--inst-border);
+  white-space: nowrap;
+  max-height: 84px;
+}
+.rank-row.is-head { flex: none; height: 36px; font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); }
+.rank-row .is-num { text-align: right; }
+.rank-pos { font-family: var(--inst-font-num); font-size: 24px; color: var(--inst-neutral-700); }
+.rank-row.is-podium .rank-pos { color: var(--inst-teal-700); }
+.rank-name { display: flex; align-items: center; gap: 16px; min-width: 0; font-size: 24px; line-height: 32px; color: var(--inst-neutral-900); }
+.rank-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rank-avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--inst-teal-50); }
+.rank-avatar .photo-ini { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--inst-teal-700); }
+.rank-value { font-size: 24px; line-height: 32px; color: var(--inst-teal-700); }
+.rank-progress { display: flex; align-items: center; gap: 12px; font-size: 20px; color: var(--inst-neutral-800); }
+.rank-progress .inst-bar-fill.is-hit { background: var(--inst-teal-400); }
+.rank-pct { flex: none; width: 56px; text-align: right; }
 
 /* ---------- Ofertas abertas ---------- */
-[data-slot=ofertas] { justify-content: space-around; gap: var(--space-2); }
-.offer { display: grid; grid-template-columns: 150px minmax(0, 1fr) 80px; align-items: center; column-gap: var(--space-3); row-gap: 2px; }
-.offer-name { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.offer-track { height: var(--space-2); }
-.offer .mini-fill { background: var(--color-accent); }
-.offer-pct { font-size: var(--font-size-body); text-align: right; }
-.offer-foot { grid-column: 1 / -1; font-size: var(--font-size-caption); color: var(--color-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.offer.is-urgent .offer-when { color: var(--color-warning); font-weight: var(--font-weight-bold); }
+.team-offers { align-self: stretch; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-around; }
+.offer { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 64px; align-items: center; column-gap: 20px; row-gap: 2px; }
+.offer-name { display: flex; align-items: baseline; gap: 10px; font-size: 24px; line-height: 32px; color: var(--inst-neutral-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.offer-company { font-size: 16px; color: var(--inst-neutral-700); overflow: hidden; text-overflow: ellipsis; }
+.offer-pct { font-size: 20px; text-align: right; color: var(--inst-neutral-800); }
+.offer-foot { grid-column: 1 / -1; font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.offer.is-urgent .offer-when { color: var(--color-warning); }
 
 /* ---------- Agenda e avisos ---------- */
-[data-slot=avisos] { justify-content: space-around; gap: var(--space-1); }
-.notice { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; column-gap: var(--space-3); }
+.team-notices { align-self: stretch; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-around; }
+.notice { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; column-gap: 20px; }
 .notice-date {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
-  padding: 2px 0;
+  padding: 6px 0;
+  background: var(--inst-neutral-50);
+  border-left: 4px solid var(--inst-border);
 }
-.notice.is-today .notice-date { background: var(--color-accent); color: var(--color-on-accent); }
-.notice-date.is-pinned { background: var(--color-text); color: var(--color-bg); }
-.notice-day { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); }
-.notice-month { font-size: var(--font-size-caption); line-height: var(--line-height-tight); }
+.notice.is-today .notice-date { background: var(--inst-teal-950); border-left-color: var(--inst-teal-400); color: var(--inst-teal-50); }
+.notice-date.is-pinned { background: var(--inst-teal-950); border-left-color: var(--inst-teal-300); color: var(--inst-teal-50); }
+.notice-day { font-family: var(--inst-font-num); font-size: 24px; line-height: 28px; }
+.notice-month { font-size: 14px; line-height: 20px; }
 .notice-body { min-width: 0; }
 .notice-title, .notice-detail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.notice-title { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); }
-.notice-detail { font-size: var(--font-size-caption); color: var(--color-text-muted); }
+.notice-title { font-size: 22px; line-height: 30px; color: var(--inst-neutral-900); }
+.notice-detail { font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); }
 
-.empty-note { font-size: var(--font-size-body); color: var(--color-text-muted); }
+.empty-note { font-size: 20px; color: var(--inst-neutral-700); }
