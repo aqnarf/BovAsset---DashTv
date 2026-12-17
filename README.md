@@ -17,8 +17,10 @@ Pendências no código do painel: falta `js/render.js` (ver `GUIA-DIOGO.md`, ite
 
 | TV | Link |
 |---|---|
-| Recepção (clientes e investidores) | `https://aqnarf.github.io/BovAsset---DashTv/` |
+| Padrão: Performance institucional (versão do Figma) | `https://aqnarf.github.io/BovAsset---DashTv/` |
 | Equipe de assessores (interna) | `https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores` |
-| Nova versão do Figma (Performance institucional) | `https://aqnarf.github.io/BovAsset---DashTv/?modo=institucional` |
+| Recepção antiga (telas em rotação) | `https://aqnarf.github.io/BovAsset---DashTv/?modo=recepcao` |
 
-Todas leem a mesma planilha (a versão institucional usa as mesmas abas da recepção; a dos assessores, as suas). Detalhes em `docs/fonte-de-dados.md`. No app Tizen (plano B), troque `DASH_URL` em `tv-app/index.html` pelo link da versão daquela TV.
+`?modo=institucional` continua funcionando e mostra o mesmo que o link padrão.
+
+Todas leem a mesma planilha (a versão institucional e a recepção antiga usam as mesmas abas; a dos assessores, as suas). Detalhes em `docs/fonte-de-dados.md`. No app Tizen (plano B), troque `DASH_URL` em `tv-app/index.html` pelo link da versão daquela TV.

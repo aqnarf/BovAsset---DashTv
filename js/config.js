@@ -70,10 +70,11 @@ DASH.config = {
 
 /*
  * VERSÕES DA DASH
- * O mesmo link serve às duas versões. Sem parâmetro: versão da recepção (acima).
+ * O mesmo link serve a todas as versões. Sem parâmetro: versão institucional (Figma "dash",
+ * uma tela, mesmos dados da recepção); ?modo=institucional dá no mesmo.
  * Com ?modo=assessores no fim do link: versão interna, com as telas e as abas abaixo
  * (mesma planilha, abas próprias). Ex.: https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores
- * Com ?modo=institucional: nova versão do Figma (uma tela, mesmos dados da recepção).
+ * Com ?modo=recepcao: versão antiga da recepção (telas em rotação, config acima).
  */
 DASH.config.modes = {
   assessores: {
@@ -125,13 +126,17 @@ DASH.config.modes = {
   }
 };
 
-// Versão ativa: "publico" (padrão) ou uma das chaves de modes. Aceita também ?modo=interno.
+// Versão ativa. Sem parâmetro (link padrão): "institucional", a versão do Figma.
+// A recepção antiga (com rotação de telas) fica em ?modo=recepcao (internamente "publico").
+// Aceita também ?modo=interno (assessores) e ?modo=institucional (igual ao padrão).
+DASH.defaultMode = "institucional";
 DASH.mode = (function () {
   const q = typeof location !== "undefined" ? location.search : "";
   const m = /[?&]modo=([\w-]+)/.exec(q);
   let k = m ? m[1].toLowerCase() : "";
   if (k === "interno" || k === "interna" || k === "assessor") k = "assessores";
-  return DASH.config.modes[k] ? k : "publico";
+  if (k === "recepcao" || k === "publico" || k === "antiga") return "publico";
+  return DASH.config.modes[k] ? k : DASH.defaultMode;
 })();
 if (DASH.mode !== "publico") {
   const over = DASH.config.modes[DASH.mode];
