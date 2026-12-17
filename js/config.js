@@ -60,6 +60,10 @@ DASH.config = {
   // Tipo do gráfico da tela "Captação mensal": "bar" ou "line".
   monthlyChartType: "bar",
 
+  // Fotos dos assessores: sem a coluna "Foto" na planilha, mostra mascotes de teste
+  // (img/mascotes). Desligue (false) quando as fotos reais estiverem na planilha.
+  fotosTeste: true,
+
   locale: "pt-BR",
   currency: "BRL"
 };

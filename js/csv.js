@@ -287,7 +287,8 @@ DASH.csv = (function () {
 
     if (hasCols(tabs.metas, ["meta", "captacao"])) records(tabs.metas).forEach(o => {
       model.ranking.push({ id: slug(o._first), name: o._first,
-        meta: num(o, ["meta"]), mes: num(o, ["captacao", "captado"]) });
+        meta: num(o, ["meta"]), mes: num(o, ["captacao", "captado"]),
+        foto: col(o, ["foto", "foto url", "url da foto", "imagem"]) || "" });
     });
 
     if (hasCols(tabs.ofertas, ["captado", "limite"])) records(tabs.ofertas).forEach(o => {

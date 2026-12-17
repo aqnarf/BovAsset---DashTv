@@ -303,28 +303,12 @@ DASH.renderInstitucional = (function () {
     }, function (r) { return pctText(r.value, 1); });
   }
 
-  // Foto do assessor: link direto de imagem ou link de compartilhamento do Google Drive.
-  function photoUrl(u) {
-    u = String(u || "").trim();
-    const m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/.exec(u);
-    if (m) return "https://lh3.googleusercontent.com/d/" + m[1] + "=w96-h96-c";
-    return /^https?:\/\//.test(u) ? u : "";
-  }
-  function initials(name) {
-    return String(name || "").split(/\s+/).filter(Boolean).slice(0, 2)
-      .map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
-  }
-  // Iniciais sempre por baixo; a foto cobre quando carrega (se o link falhar, some e ficam as iniciais).
-  function avatar(r) {
-    const src = photoUrl(r.foto);
-    return '<span class="inst-avatar"><span class="inst-avatar-ini">' + h.esc(initials(r.name)) + "</span>" +
-      (src ? '<img class="inst-avatar-img" alt="" src="' + h.esc(src) + '" onerror="this.parentNode.removeChild(this)">' : "") + "</span>";
-  }
+  function avatar(r) { return DASH.photos.html(r.name, r.foto, "inst-avatar", r._i); }
 
   // ---------- Linha 3: performance da assessoria ----------
   function assessoria(data) {
     const all = h.pick(data, "assessores", h.block("inst-assessoria")) || [];
-    const list = all.slice(0, cfg.maxAssessores || 6);
+    const list = all.slice(0, cfg.maxAssessores || 6).map(function (r, i) { return Object.assign({ _i: i }, r); });
     const sum = function (k) { return all.reduce(function (a, r) { return a + (r[k] || 0); }, 0); };
     const m = function (v) { return "R$ " + moneyNum(v); };
     const row = function (cls, c, person) {

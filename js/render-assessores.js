@@ -91,7 +91,7 @@ DASH.renderAssessores = (function () {
       rankTable = new DASH.ui.Table(el, [
         { key: "pos", label: "#", cls: "is-pos" },
         { key: "name", label: "Assessor", cls: "is-strong is-name", render: function (td, v) {
-          td.innerHTML = '<span class="avatar">' + h.esc(h.initials(v)) + '</span><span class="name-text">' + h.esc(v) + "</span>";
+          td.innerHTML = DASH.photos.html(v.name, v.foto, "avatar", v.i) + '<span class="name-text">' + h.esc(v.name) + "</span>";
         } },
         { key: "mes", label: "Captação", format: "currency", cls: "is-focus" },
         { key: "done", label: "% da meta", cls: "is-progress", render: function (td, v) {
@@ -107,7 +107,7 @@ DASH.renderAssessores = (function () {
     }
     const sorted = list.slice().sort(function (a, b) { return b.mes - a.mes; }).slice(0, cfg.maxRanking || 6);
     const rows = rankTable.update(sorted.map(function (r, i) {
-      return { pos: (i + 1) + "º", name: r.name, mes: r.mes, done: r.meta ? r.mes / r.meta : null };
+      return { pos: (i + 1) + "º", name: { name: r.name, foto: r.foto, i: i }, mes: r.mes, done: r.meta ? r.mes / r.meta : null };
     }), null);
     sorted.forEach(function (r, i) {
       rows[i].classList.toggle("is-podium", i < 3);
