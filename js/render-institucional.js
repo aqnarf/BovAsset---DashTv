@@ -36,7 +36,7 @@ DASH.renderInstitucional = (function () {
   function moneyNum(v, u) { u = u || unitOf(v); return f.number(v / u.div, u.digits) + u.unit; }
 
   // ---------- Efeito dos valores crescendo ----------
-  // Ao abrir, cada número conta de zero até o valor; quando a planilha muda um valor,
+  // Só nos números grandes (Capital ativo e Rendimento distribuído). Ao abrir, cada um conta de zero até o valor; quando a planilha muda um valor,
   // conta do valor anterior até o novo. Duração em config (countUpMs; 0 desliga).
   const shown = {};   // chave -> último valor mostrado
   const anims = {};   // chave -> timer da contagem em curso
@@ -112,7 +112,7 @@ DASH.renderInstitucional = (function () {
     tag.innerHTML = '<span class="inst-tag-icon">' + (pct > 0 ? "▲" : pct < 0 ? "▼" : "•") + "</span>" +
       '<span class="inst-tag-text"><span class="inst-tag-num"></span>% ' + h.esc(cfg.deltaContext || "") + "</span>";
     const num = tag.querySelector(".inst-tag-num");
-    countTo("capital-delta", pct, function (v) { const n = Math.round(v); num.textContent = (n > 0 ? "+" : "") + f.number(n); });
+    num.textContent = (pct > 0 ? "+" : "") + f.number(pct);
     tag.hidden = false;
   }
 
@@ -142,9 +142,8 @@ DASH.renderInstitucional = (function () {
       const r = lookup(data, row[0]);
       sample = sample || r.sample;
       const el = box.querySelector("[data-row=" + row[0] + "]");
-      if (!r.item) { el.textContent = "—"; delete shown[row[0]]; return; }
-      const u = unitOf(r.item.value);
-      countTo(row[0], r.item.value, function (v) { el.textContent = "R$ " + moneyNum(v, u); });
+      if (!r.item) { el.textContent = "—"; return; }
+      el.textContent = "R$ " + moneyNum(r.item.value);
     });
     setSample("inst-captacao", sample);
   }
