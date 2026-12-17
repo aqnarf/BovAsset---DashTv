@@ -69,6 +69,7 @@ DASH.config = {
  * O mesmo link serve às duas versões. Sem parâmetro: versão da recepção (acima).
  * Com ?modo=assessores no fim do link: versão interna, com as telas e as abas abaixo
  * (mesma planilha, abas próprias). Ex.: https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores
+ * Com ?modo=institucional: nova versão do Figma (uma tela, mesmos dados da recepção).
  */
 DASH.config.modes = {
   assessores: {
@@ -87,6 +88,16 @@ DASH.config.modes = {
     maxNotices: 3,
     // Máximo de assessores no ranking (os demais entram só na linha "Equipe")
     maxRanking: 6
+  },
+
+  // Nova versão do Figma (frame "dash"): ?modo=institucional. Uma tela só, sem rotação.
+  // Lê as mesmas abas da recepção (sheetTabs acima); usa só a aba "Visão geral".
+  institucional: {
+    title: "BovAsset Intelligence · Performance institucional",
+    homeScreen: "institucional",
+    // Texto ao lado do logo e versão no rodapé
+    headerLabel: "Performance institucional",
+    versionLabel: "v.0.0 Alpha"
   }
 };
 

@@ -13,11 +13,12 @@ Arquivos de apoio das fases 6 e 7 do roteiro. A parte que só você faz está em
 
 Pendências no código do painel: falta `js/render.js` (ver `GUIA-DIOGO.md`, item 5).
 
-## Duas versões no mesmo link
+## Versões no mesmo link
 
 | TV | Link |
 |---|---|
 | Recepção (clientes e investidores) | `https://aqnarf.github.io/BovAsset---DashTv/` |
 | Equipe de assessores (interna) | `https://aqnarf.github.io/BovAsset---DashTv/?modo=assessores` |
+| Nova versão do Figma (Performance institucional) | `https://aqnarf.github.io/BovAsset---DashTv/?modo=institucional` |
 
-As duas leem a mesma planilha, cada uma nas suas abas. Detalhes em `docs/fonte-de-dados.md`. No app Tizen (plano B), troque `DASH_URL` em `tv-app/index.html` pelo link da versão daquela TV.
+Todas leem a mesma planilha (a versão institucional usa as mesmas abas da recepção; a dos assessores, as suas). Detalhes em `docs/fonte-de-dados.md`. No app Tizen (plano B), troque `DASH_URL` em `tv-app/index.html` pelo link da versão daquela TV.

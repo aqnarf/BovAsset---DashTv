@@ -1,0 +1,175 @@
+/*
+ * NOVA VERSÃO DO FIGMA (?modo=institucional)
+ * Figma: frame "dash" (node 201:8) do arquivo do site BovAsset. Medidas e cores do Figma,
+ * com os nomes das variables nos comentários. Carregado por último: só vale nesta versão.
+ */
+
+/* Fahkwang (números), licença SIL Open Font License 1.1, servida pelo próprio site. */
+@font-face {
+  font-family: "Fahkwang";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/fahkwang-medium-latin.woff2") format("woff2");
+}
+
+body[data-mode=institucional] {
+  --inst-font-num:     "Fahkwang", var(--font-family);
+  --inst-bg:           #ffffff;  /* background/bg-primary */
+  --inst-border:       #e6e3de;  /* border/border-default */
+  --inst-divider:      #002421;  /* bovteal-950 */
+  --inst-text:         #002421;  /* texts/text-primary */
+  --inst-neutral-950:  #16130e;
+  --inst-neutral-900:  #2c2822;
+  --inst-neutral-800:  #413d35;
+  --inst-neutral-700:  #575248;  /* texts/text-secondary */
+  --inst-neutral-50:   #fafaf9;
+  --inst-teal-950:     #002421;
+  --inst-teal-400:     #00dbb4;
+  --inst-teal-300:     #6debca;
+  --inst-teal-50:      #e6fff7;
+  --inst-negative:     #ff8a80;  /* sem cor no Figma para queda: provisório */
+}
+
+/* Ocupa o palco inteiro: o topo e o rodapé são os do Figma, não os padrão. */
+body[data-mode=institucional] .safe-area { top: 0; right: 0; bottom: 0; left: 0; }
+body[data-mode=institucional] .footer,
+body[data-mode=institucional] .asof { display: none; }
+
+.inst {
+  gap: 0;
+  background: var(--inst-bg);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-medium);
+  color: var(--inst-text);
+}
+
+.inst-divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  background: var(--inst-divider);
+}
+
+/* ---------- Topo (header-section): 112 de altura, padding 32 ---------- */
+.inst-header {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 32px;
+}
+.inst-brand { display: flex; align-items: center; gap: 32px; height: 48px; }
+.inst-logo { display: block; width: 116px; height: 48px; }
+.inst-label {
+  font-weight: var(--font-weight-regular);
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--inst-neutral-700);
+  white-space: nowrap;
+}
+.inst-when { display: flex; align-items: center; gap: 24px; height: 42px; }
+.inst-date { font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); white-space: nowrap; }
+.inst-clock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--inst-teal-950);
+  white-space: nowrap;
+}
+.inst-time {
+  font-family: var(--inst-font-num);
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.36px;
+  color: var(--inst-teal-50);
+}
+.inst-tz { font-size: 14px; line-height: 20px; color: var(--inst-neutral-50); }
+
+/* ---------- Conteúdo (main-section): padding 32; caixa com padding 40 ---------- */
+.inst-main { flex: 1; min-height: 0; padding: 32px; display: flex; }
+.inst-box { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 40px; padding: 40px; }
+.inst-side { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 40px; }
+.inst-block { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.inst-divider--box { height: 183px; align-self: flex-start; }
+
+.inst-title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: var(--font-weight-medium);
+  color: var(--inst-neutral-900);
+}
+
+/* Números grandes: Fahkwang Medium; o "R$" em Mona Sans Regular */
+.inst-value {
+  font-family: var(--inst-font-num);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 64px;
+  letter-spacing: -1.28px;
+  color: var(--inst-text);
+  white-space: nowrap;
+}
+.inst-value--hero { font-size: 72px; line-height: 72px; letter-spacing: -1.44px; }
+.inst-cur { font-family: var(--font-family); font-weight: var(--font-weight-regular); color: var(--inst-neutral-900); }
+.inst-value--hero .inst-cur { color: var(--inst-neutral-700); }
+
+/* Entre o número e a tag o Figma tem 19 (20 de gap do bloco − 1) */
+.inst-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -1px;
+  padding: 8px 16px;
+  background: var(--inst-teal-950);
+  border-left: 4px solid var(--inst-teal-400);
+  white-space: nowrap;
+}
+.inst-tag[hidden] { display: none; }
+.inst-tag-icon { font-size: 16px; line-height: 24px; color: var(--inst-teal-300); }
+.inst-tag-text { font-size: 20px; line-height: 28px; color: var(--inst-teal-50); }
+.inst-tag.is-down .inst-tag-icon { color: var(--inst-negative); }
+
+.inst-hint {
+  margin-top: -1px;
+  font-weight: var(--font-weight-regular);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--inst-neutral-700);
+}
+
+/* Captação: rótulo à esquerda, valor à direita */
+.inst-rows { align-self: stretch; display: flex; flex-direction: column; gap: 20px; }
+.inst-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; white-space: nowrap; }
+.inst-row-label { font-size: 18px; line-height: 26px; color: var(--inst-neutral-700); }
+.inst-row-value { font-size: 28px; line-height: 28px; color: var(--inst-neutral-800); }
+
+/* Etiqueta "exemplo" (bloco sem linha na planilha) fora do texto */
+.inst .is-sample::before { top: 0; right: 0; font-size: 16px; }
+
+/* ---------- Rodapé (valores-section): 64 de altura, linha embaixo ---------- */
+.inst-footer {
+  flex: none;
+  height: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 32px;
+  border-bottom: 1px solid var(--inst-border);
+}
+.inst-brandline {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.56px;
+  text-transform: uppercase;
+  color: var(--inst-neutral-700);
+  white-space: nowrap;
+}
+/* Só aparece se a planilha falhar ou os dados estiverem velhos */
+.inst-status { text-transform: none; letter-spacing: 0; color: var(--color-warning); }
+.inst-status[hidden] { display: none; }
+.inst-version { font-size: 16px; line-height: 24px; letter-spacing: -0.16px; color: var(--inst-neutral-950); white-space: nowrap; }

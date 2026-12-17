@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/screens-assessores.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/screens-institucional.css">
 </head>
 <body>
   <div id="stage">
@@ -115,6 +116,49 @@
             </div>
           </div>
         </section>
+
+        <!-- ===== Nova versão do Figma (?modo=institucional): uma tela só, com topo e rodapé próprios. ===== -->
+        <section class="screen inst" data-screen="institucional" data-mode="institucional">
+          <header class="inst-header">
+            <div class="inst-brand">
+              <img class="inst-logo" src="img/logo-bovasset.svg" alt="BovAsset">
+              <span class="inst-divider"></span>
+              <span class="inst-label" data-slot="inst-label"></span>
+            </div>
+            <div class="inst-when">
+              <span class="inst-date" data-slot="inst-date"></span>
+              <span class="inst-divider"></span>
+              <span class="inst-clock"><span class="inst-time" data-slot="inst-time"></span><span class="inst-tz">Brasília</span></span>
+            </div>
+          </header>
+
+          <div class="inst-main">
+            <div class="inst-box">
+              <div class="inst-block inst-block--hero" data-block="inst-capital">
+                <h2 class="inst-title">Capital ativo</h2>
+                <div class="inst-value inst-value--hero" data-slot="inst-capital"></div>
+                <div class="inst-tag" data-slot="inst-capital-delta" hidden></div>
+              </div>
+              <span class="inst-divider inst-divider--box"></span>
+              <div class="inst-side">
+                <div class="inst-block" data-block="inst-rendimento">
+                  <h2 class="inst-title">Rendimento distribuído</h2>
+                  <div class="inst-value" data-slot="inst-rendimento"></div>
+                  <p class="inst-hint" data-slot="inst-rendimento-hint"></p>
+                </div>
+                <div class="inst-block" data-block="inst-captacao">
+                  <h2 class="inst-title">Captação</h2>
+                  <div class="inst-rows" data-slot="inst-captacao"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="inst-footer">
+            <span class="inst-brandline">BovAsset Intelligence<span class="inst-status" data-slot="inst-status" hidden></span></span>
+            <span class="inst-version" data-slot="inst-version"></span>
+          </footer>
+        </section>
       </main>
 
       <footer class="footer">
@@ -142,6 +186,7 @@
   <script src="js/ui.js"></script>
   <script src="js/render.js"></script>
   <script src="js/render-assessores.js"></script>
+  <script src="js/render-institucional.js"></script>
   <script src="js/data.js"></script>
   <script src="js/cursor.js"></script>
   <script src="js/fullscreen.js"></script>
