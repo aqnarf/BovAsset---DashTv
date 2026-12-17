@@ -266,3 +266,14 @@ body[data-mode=assessores] .asof { display: none; }
 .inst-status { text-transform: none; letter-spacing: 0; color: var(--color-warning); }
 .inst-status[hidden] { display: none; }
 .inst-version { font-size: 16px; line-height: 24px; letter-spacing: -0.16px; color: var(--inst-neutral-950); white-space: nowrap; }
+
+/* Entrada leve (1ª exibição dos dados): ver enter() em js/render-institucional.js.
+   Duração e atraso vêm do JS (config enterMs / enterStepMs). */
+body.inst-pre .inst-main { opacity: 0; }
+@keyframes inst-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.inst-enter {
+  animation: inst-enter 700ms cubic-bezier(.2, .7, .2, 1) both;
+}

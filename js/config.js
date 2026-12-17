@@ -94,7 +94,10 @@ DASH.config.modes = {
     maxRanking: 6,
     // Topo e rodapé no layout novo (o mesmo da versão institucional)
     headerLabel: "Equipe de assessores",
-    versionLabel: "v.0.0 Alpha"
+    versionLabel: "v.0.0 Alpha",
+    // Entrada leve dos itens na 1ª exibição (ms por item; 0 desliga) e intervalo entre blocos
+    enterMs: 700,
+    enterStepMs: 90
   },
 
   // Nova versão do Figma (frame "dash"): ?modo=institucional. Uma tela só, sem rotação.
@@ -109,6 +112,9 @@ DASH.config.modes = {
     countUpMs: 1600,
     // Espera antes da 1ª contagem, para a tela terminar de aparecer (ms)
     countUpDelayMs: 500,
+    // Entrada leve dos itens na 1ª exibição (ms por item; 0 desliga) e intervalo entre blocos
+    enterMs: 700,
+    enterStepMs: 90,
     // Bloco "Performance da assessoria" (dado interno: false tira da tela)
     showAssessoria: true,
     // Máximo de linhas no portfólio e na tabela da assessoria (a tela é uma só)
