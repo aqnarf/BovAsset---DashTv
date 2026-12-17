@@ -97,7 +97,11 @@ DASH.config.modes = {
     homeScreen: "institucional",
     // Texto ao lado do logo e versão no rodapé
     headerLabel: "Performance institucional",
-    versionLabel: "v.0.0 Alpha"
+    versionLabel: "v.0.0 Alpha",
+    // Efeito dos valores crescendo: duração da contagem (ms). 0 desliga.
+    countUpMs: 1600,
+    // Espera antes da 1ª contagem, para a tela terminar de aparecer (ms)
+    countUpDelayMs: 500
   }
 };
 
