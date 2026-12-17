@@ -1,0 +1,264 @@
+/*
+ * NOVA VERSÃO DO FIGMA (?modo=institucional)
+ * Figma: frame "dash" (node 201:8) do arquivo do site BovAsset. Medidas e cores do Figma,
+ * com os nomes das variables nos comentários. Carregado por último: só vale nesta versão.
+ */
+
+/* Fahkwang (números), licença SIL Open Font License 1.1, servida pelo próprio site. */
+@font-face {
+  font-family: "Fahkwang";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/fahkwang-medium-latin.woff2") format("woff2");
+}
+
+body[data-mode=institucional] {
+  --inst-font-num:     "Fahkwang", var(--font-family);
+  --inst-bg:           #ffffff;  /* background/bg-primary */
+  --inst-border:       #e6e3de;  /* border/border-default */
+  --inst-divider:      #002421;  /* bovteal-950 */
+  --inst-text:         #002421;  /* texts/text-primary */
+  --inst-neutral-950:  #16130e;
+  --inst-neutral-900:  #2c2822;
+  --inst-neutral-800:  #413d35;
+  --inst-neutral-700:  #575248;  /* texts/text-secondary */
+  --inst-neutral-300:  #d6d3cd;  /* aproximado: trilhos das barras */
+  --inst-neutral-50:   #fafaf9;
+  --inst-teal-950:     #002421;
+  --inst-teal-700:     #007b65;  /* bovteal-700 (fg-brand-primary) */
+  --inst-teal-400:     #00dbb4;
+  --inst-teal-300:     #6debca;
+  --inst-teal-50:      #e6fff7;
+  --inst-negative:     #ff8a80;  /* sem cor no Figma para queda: provisório */
+}
+
+/* Ocupa o palco inteiro: o topo e o rodapé são os do Figma, não os padrão. */
+body[data-mode=institucional] .safe-area { top: 0; right: 0; bottom: 0; left: 0; }
+body[data-mode=institucional] .footer,
+body[data-mode=institucional] .asof { display: none; }
+
+.inst {
+  gap: 0;
+  background: var(--inst-bg);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-medium);
+  color: var(--inst-text);
+}
+
+.inst-divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  background: var(--inst-divider);
+}
+
+/* ---------- Topo (header-section): 112 de altura, padding 32 ---------- */
+.inst-header {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 32px;
+}
+.inst-brand { display: flex; align-items: center; gap: 32px; height: 48px; }
+.inst-logo { display: block; width: 116px; height: 48px; }
+.inst-label {
+  font-weight: var(--font-weight-regular);
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--inst-neutral-700);
+  white-space: nowrap;
+}
+.inst-when { display: flex; align-items: center; gap: 24px; height: 42px; }
+.inst-date { font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); white-space: nowrap; }
+.inst-clock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--inst-teal-950);
+  white-space: nowrap;
+}
+.inst-time {
+  font-family: var(--inst-font-num);
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.36px;
+  color: var(--inst-teal-50);
+}
+.inst-tz { font-size: 14px; line-height: 20px; color: var(--inst-neutral-50); }
+
+/* ---------- Conteúdo: três faixas separadas por linhas (destaque, tendência, composição) ----------
+ * Margem lateral de 32, alinhada ao topo e ao rodapé (sem o padding de 40 da caixa do Figma). */
+.inst-main { flex: 1; min-height: 0; padding: 20px 32px 24px; display: flex; flex-direction: column; }
+.inst-band { display: flex; align-items: stretch; gap: 40px; min-height: 0; }
+/* Alturas fixas: o gráfico mede a área antes de os números chegarem */
+.inst-band--a { flex: none; height: 183px; }
+.inst-band--b { flex: none; height: 272px; }
+.inst-band--c { flex: 1; }
+.inst-rule { flex: none; height: 1px; margin: 22px 0; background: var(--inst-border); }
+.inst-side { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 40px; }
+.inst-side--wrap { flex-wrap: wrap; row-gap: 22px; align-content: flex-start; }
+.inst-block { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.inst-band--a > .inst-block--hero,
+.inst-band--b > .inst-block--chart { flex: 1; }
+.inst-head { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; white-space: nowrap; }
+.inst-note { font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); }
+.inst-note-icon.is-up { color: var(--inst-teal-700); }
+.inst-note-icon.is-down { color: var(--inst-negative); }
+
+.inst-title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: var(--font-weight-medium);
+  color: var(--inst-neutral-900);
+}
+
+/* Números grandes: Fahkwang Medium; o "R$" em Mona Sans Regular */
+.inst-value {
+  font-family: var(--inst-font-num);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 64px;
+  letter-spacing: -1.28px;
+  color: var(--inst-text);
+  white-space: nowrap;
+}
+.inst-value--hero { font-size: 72px; line-height: 72px; letter-spacing: -1.44px; }
+.inst-cur { font-family: var(--font-family); font-weight: var(--font-weight-regular); color: var(--inst-neutral-900); }
+.inst-value--hero .inst-cur { color: var(--inst-neutral-700); }
+
+/* Entre o número e a tag o Figma tem 19 (20 de gap do bloco − 1) */
+.inst-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -1px;
+  padding: 8px 16px;
+  background: var(--inst-teal-950);
+  border-left: 4px solid var(--inst-teal-400);
+  white-space: nowrap;
+}
+.inst-tag[hidden] { display: none; }
+.inst-tag-icon { font-size: 16px; line-height: 24px; color: var(--inst-teal-300); }
+.inst-tag-text { font-size: 20px; line-height: 28px; color: var(--inst-teal-50); }
+.inst-tag.is-down .inst-tag-icon { color: var(--inst-negative); }
+
+.inst-hint {
+  margin-top: -1px;
+  font-weight: var(--font-weight-regular);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--inst-neutral-700);
+}
+
+/* Captação: rótulo à esquerda, valor à direita */
+.inst-rows { align-self: stretch; display: flex; flex-direction: column; gap: 20px; }
+.inst-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; white-space: nowrap; }
+.inst-row-label { font-size: 18px; line-height: 26px; color: var(--inst-neutral-700); }
+.inst-row-value { font-size: 28px; line-height: 28px; color: var(--inst-neutral-800); }
+
+/* Etiqueta "exemplo" (bloco sem linha na planilha) fora do texto */
+.inst .is-sample::before { top: 0; right: 0; font-size: 16px; }
+
+/* ---------- Rendimento por mês: barras verticais ---------- */
+.inst-block--bars { align-self: stretch; gap: 8px; }
+.inst-vbars { align-self: stretch; flex: 1; min-height: 0; display: flex; gap: 12px; }
+.inst-vbar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.inst-vbar-value { font-size: 14px; line-height: 20px; color: var(--inst-neutral-700); text-align: center; white-space: nowrap; }
+.inst-vbar-track { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.inst-vbar-fill { display: block; width: 100%; background: var(--inst-teal-300); }
+.inst-vbar-label { font-size: 14px; line-height: 20px; color: var(--inst-neutral-700); text-align: center; }
+.inst-vbar.is-last .inst-vbar-fill { background: var(--inst-teal-950); }
+.inst-vbar.is-last .inst-vbar-value,
+.inst-vbar.is-last .inst-vbar-label { color: var(--inst-neutral-950); }
+
+/* ---------- Gráfico de área (evolução do capital) ---------- */
+.inst-block--chart { gap: 12px; }
+.inst-chart { align-self: stretch; flex: 1; min-height: 0; }
+.inst-chart svg { display: block; overflow: visible; }
+.inst-chart-base { stroke: var(--inst-border); stroke-width: 1; }
+.inst-chart-area { fill: var(--inst-teal-400); fill-opacity: 0.22; }
+.inst-chart-line { fill: none; stroke: var(--inst-teal-700); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.inst-chart-dot { fill: var(--inst-teal-950); stroke: var(--inst-bg); stroke-width: 3; }
+.inst-chart-label { font-family: var(--font-family); font-weight: 500; font-size: 14px; fill: var(--inst-neutral-700); }
+.inst-chart-label.is-last { fill: var(--inst-neutral-950); }
+
+/* ---------- Capital por investidor (barra empilhada) ---------- */
+.inst-profile { flex: 0 0 100%; display: flex; flex-direction: column; gap: 10px; }
+.inst-profile-bar { display: flex; align-items: center; gap: 16px; }
+.inst-profile-label { font-size: 18px; line-height: 26px; color: var(--inst-neutral-900); white-space: nowrap; }
+.inst-stack { flex: 1; display: flex; gap: 2px; height: 12px; }
+.inst-stack-seg { display: block; height: 100%; }
+.inst-legend { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: var(--inst-neutral-700); white-space: nowrap; }
+.inst-legend-item { display: flex; align-items: center; gap: 6px; }
+.inst-legend-dot { width: 10px; height: 10px; display: inline-block; }
+.s0 { background: var(--inst-teal-950); }
+.s1 { background: var(--inst-teal-700); }
+.s2 { background: var(--inst-teal-400); }
+.s3 { background: var(--inst-teal-300); }
+.s4 { background: var(--inst-neutral-300); }
+
+/* ---------- Listas com barra (portfólio, regiões) ---------- */
+.inst-bars { align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+.inst-bar { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+.inst-bar-code { flex: none; width: 84px; font-size: 18px; line-height: 26px; color: var(--inst-neutral-900); overflow: hidden; text-overflow: ellipsis; }
+.inst-bar-code--wide { width: 132px; }
+.inst-bar-sub { flex: none; width: 120px; font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); overflow: hidden; text-overflow: ellipsis; }
+.inst-bar-track { flex: 1; height: 8px; background: var(--inst-border); }
+.inst-bar-fill { display: block; height: 100%; background: var(--inst-teal-700); }
+.inst-bar:first-child .inst-bar-fill { background: var(--inst-teal-950); }
+.inst-bar-value { flex: none; min-width: 92px; text-align: right; font-size: 18px; line-height: 26px; color: var(--inst-neutral-800); }
+
+/* ---------- Presença nacional: três números médios ---------- */
+.inst-stats { align-self: stretch; display: flex; gap: 32px; }
+.inst-stat { display: flex; flex-direction: column; gap: 4px; }
+.inst-stat-label { font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); }
+.inst-stat-value { font-family: var(--inst-font-num); font-size: 40px; line-height: 44px; letter-spacing: -0.8px; color: var(--inst-text); white-space: nowrap; }
+.inst-stat-detail { margin-left: 4px; font-family: var(--font-family); font-size: 18px; letter-spacing: 0; color: var(--inst-neutral-700); }
+
+/* ---------- Performance da assessoria: tabela ---------- */
+.inst-table { align-self: stretch; display: flex; flex-direction: column; }
+.inst-trow { display: grid; grid-template-columns: 1fr 64px 92px 92px 92px; gap: 8px; align-items: center; height: 34px; white-space: nowrap; }
+.inst-tcell { font-size: 16px; line-height: 24px; color: var(--inst-neutral-800); text-align: right; overflow: hidden; text-overflow: ellipsis; }
+.inst-tcell:first-child { text-align: left; color: var(--inst-neutral-900); }
+.inst-tcell-text { overflow: hidden; text-overflow: ellipsis; }
+.inst-tcell.has-avatar { display: flex; align-items: center; gap: 10px; }
+.inst-avatar { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: var(--inst-teal-50); }
+.inst-avatar .photo-ini { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; letter-spacing: 0.2px; color: var(--inst-teal-700); }
+.inst-avatar .photo-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.inst-tcell.is-focus { color: var(--inst-teal-700); }
+.inst-trow.is-head .inst-tcell { font-size: 14px; line-height: 20px; color: var(--inst-neutral-700); }
+.inst-trow.is-total { margin-top: 6px; height: 40px; padding: 0 12px 0 12px; background: var(--inst-teal-950); border-left: 4px solid var(--inst-teal-400); }
+.inst-trow.is-total .inst-tcell { color: var(--inst-teal-50); }
+.inst-trow.is-total .inst-tcell.is-focus { color: var(--inst-teal-300); }
+
+/* Sem o bloco da assessoria (config showAssessoria: false) */
+.inst-sem-assessoria .inst-only-assessoria { display: none; }
+
+/* ---------- Rodapé (valores-section): 64 de altura, linha embaixo ---------- */
+.inst-footer {
+  flex: none;
+  height: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 32px;
+  border-bottom: 1px solid var(--inst-border);
+}
+.inst-brandline {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.56px;
+  text-transform: uppercase;
+  color: var(--inst-neutral-700);
+  white-space: nowrap;
+}
+/* Só aparece se a planilha falhar ou os dados estiverem velhos */
+.inst-status { text-transform: none; letter-spacing: 0; color: var(--color-warning); }
+.inst-status[hidden] { display: none; }
+.inst-version { font-size: 16px; line-height: 24px; letter-spacing: -0.16px; color: var(--inst-neutral-950); white-space: nowrap; }

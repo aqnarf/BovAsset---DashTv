@@ -318,6 +318,7 @@ DASH.render = (function () {
       footer.updated.textContent = s.loading ? "Carregando dados…" : "⚠ Sem conexão com a planilha";
       if (s.loading) footer.updated.className = "footer-updated";
     }
+    if (DASH.mode === "institucional" && DASH.renderInstitucional) DASH.renderInstitucional.status(s, stale);
     footer.setSource(s && s.simulated ? "Simulação de atualização (?simular=1)" : s && s.sample ? "Dados de exemplo" : "");
   }
 
@@ -328,6 +329,11 @@ DASH.render = (function () {
     tracking = src === source;
     source = src;
     changedScreens = [];
+    if (DASH.mode === "institucional" && DASH.renderInstitucional) {
+      DASH.renderInstitucional.all(data, { $: $, mark: mark, pick: pick, block: block, esc: esc });
+      if (changedScreens.length && DASH.rotation && DASH.rotation.enqueue) DASH.rotation.enqueue(changedScreens);
+      return;
+    }
     if (DASH.mode === "assessores" && DASH.renderAssessores) {
       DASH.renderAssessores.all(data, { $: $, mark: mark, pick: pick, block: block, esc: esc, initials: initials });
       if (changedScreens.length && DASH.rotation && DASH.rotation.enqueue) DASH.rotation.enqueue(changedScreens);

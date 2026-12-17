@@ -12,11 +12,13 @@ Uma aba por bloco, uma linha por item, cabeçalhos em português. A dash acha as
 | Visão geral | Nome · Onde (`Card` ou `Faixa`) · Valor · Mês anterior · Formato · Descrição | 1 |
 | Evolução mensal | Mês (`AAAA-MM`) · Capital ativo (R$) · Investidores · Rendimentos distribuídos (R$) | 2 |
 | Portfólio | Modelo · Empresa · Capital ativo (R$) | 3 |
-| Assessoria | Assessor · Clientes · Captação no mês (R$) · Captação no ano (R$) · Captação histórica (R$) | 4 |
+| Assessoria | Assessor · Clientes · Captação no mês (R$) · Captação no ano (R$) · Captação histórica (R$) · Foto (opcional) | 4 |
 | Presença | Indicador · Valor · Complemento | 5 |
 | Regiões | Região · Participação | 5 |
 | Perfil da carteira | Faixa de aplicação · Participação | 5 |
 | Atualização | Campo · Valor (não é mais exibida: o topo mostra a data e a hora do dia, ao vivo) | — |
+
+Foto (opcional, abas "Assessoria" e "Assessores - Metas"): link de uma imagem pública ou link de compartilhamento do Google Drive com "qualquer pessoa com o link". Sem foto, aparece um mascote de teste (`fotosTeste` em js/config.js; com `false`, as iniciais).
 
 Formato (Visão geral): `Moeda`, `Número`, `Percentual`, `Número com sinal`, `Percentual com sinal`. Valores podem estar formatados no Sheets (R$, %): a dash entende "R$ 8.450.000,00" e "58,0%". Cada aba é lida pelo endpoint `gviz` do Google (`/gviz/tq?tqx=out:csv&sheet=<aba>`). Aba que falhar mostra o exemplo naquele bloco, com a etiqueta "exemplo".
 
@@ -31,7 +33,7 @@ Lê a **mesma planilha**, em abas próprias (nomes em `js/config.js`, `modes.ass
 
 | Aba | Colunas | Bloco |
 |---|---|---|
-| Assessores - Metas | Assessor · Meta do mês (R$) · Captação no mês (R$) | Meta do mês (soma da equipe) e ranking |
+| Assessores - Metas | Assessor · Meta do mês (R$) · Captação no mês (R$) · Foto (opcional) | Meta do mês (soma da equipe) e ranking |
 | Assessores - Ofertas | Produto · Empresa · Captado (R$) · Limite (R$) · Encerra em (data) | Ofertas abertas (as 3 que encerram primeiro) |
 | Assessores - Avisos | Aviso · Data (vazia = comunicado fixo no topo) · Detalhe | Agenda e avisos (os 3 primeiros) |
 

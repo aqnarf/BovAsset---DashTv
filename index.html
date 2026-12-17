@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/screens-assessores.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/screens-institucional.css">
 </head>
 <body>
   <div id="stage">
@@ -115,6 +116,118 @@
             </div>
           </div>
         </section>
+
+        <!-- ===== Nova versão do Figma (?modo=institucional): uma tela só, com topo e rodapé próprios. ===== -->
+        <section class="screen inst" data-screen="institucional" data-mode="institucional">
+          <header class="inst-header">
+            <div class="inst-brand">
+              <img class="inst-logo" src="img/logo-bovasset.svg" alt="BovAsset">
+              <span class="inst-divider"></span>
+              <span class="inst-label" data-slot="inst-label"></span>
+            </div>
+            <div class="inst-when">
+              <span class="inst-date" data-slot="inst-date"></span>
+              <span class="inst-divider"></span>
+              <span class="inst-clock"><span class="inst-time" data-slot="inst-time"></span><span class="inst-tz">Brasília</span></span>
+            </div>
+          </header>
+
+          <div class="inst-main">
+            <!-- Linha 1 · destaque: capital, rendimento e captação -->
+            <div class="inst-band inst-band--a">
+              <div class="inst-side">
+                <div class="inst-block inst-block--hero" data-block="inst-capital">
+                  <h2 class="inst-title">Capital ativo</h2>
+                  <div class="inst-value inst-value--hero" data-slot="inst-capital"></div>
+                  <div class="inst-tag" data-slot="inst-capital-delta" hidden></div>
+                </div>
+                <div class="inst-block inst-block--captacao" data-block="inst-captacao">
+                  <h2 class="inst-title">Captação</h2>
+                  <div class="inst-rows" data-slot="inst-captacao"></div>
+                </div>
+              </div>
+              <span class="inst-divider"></span>
+              <div class="inst-side">
+                <div class="inst-block" data-block="inst-rendimento">
+                  <h2 class="inst-title">Rendimento distribuído</h2>
+                  <div class="inst-value" data-slot="inst-rendimento"></div>
+                  <p class="inst-hint" data-slot="inst-rendimento-hint"></p>
+                </div>
+                <div class="inst-block inst-block--bars" data-block="inst-rendimento-mes">
+                  <div class="inst-head">
+                    <span class="inst-note">Distribuído por mês</span>
+                    <span class="inst-note" data-slot="inst-rendimento-note"></span>
+                  </div>
+                  <div class="inst-vbars" data-slot="inst-rendimento-mes"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inst-rule"></div>
+
+            <!-- Linha 2 · tendência: evolução do capital e base de investidores -->
+            <div class="inst-band inst-band--b">
+              <div class="inst-block inst-block--chart" data-block="inst-evolucao">
+                <div class="inst-head">
+                  <h2 class="inst-title">Evolução do capital ativo</h2>
+                  <span class="inst-note" data-slot="inst-evolucao-note"></span>
+                </div>
+                <div class="inst-chart" data-slot="inst-evolucao"></div>
+              </div>
+              <span class="inst-divider"></span>
+              <div class="inst-side inst-side--wrap">
+                <div class="inst-block" data-block="inst-investidores">
+                  <h2 class="inst-title">Investidores ativos</h2>
+                  <div class="inst-value" data-slot="inst-investidores"></div>
+                  <p class="inst-hint" data-slot="inst-investidores-hint"></p>
+                </div>
+                <div class="inst-block" data-block="inst-base">
+                  <h2 class="inst-title">Base de investidores</h2>
+                  <div class="inst-rows" data-slot="inst-base"></div>
+                </div>
+                <div class="inst-profile" data-block="inst-perfil">
+                  <div class="inst-profile-bar">
+                    <span class="inst-profile-label">Capital por investidor</span>
+                    <div class="inst-stack" data-slot="inst-perfil-bar"></div>
+                  </div>
+                  <div class="inst-legend" data-slot="inst-perfil-legend"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inst-rule"></div>
+
+            <!-- Linha 3 · composição: portfólio, presença nacional e assessoria -->
+            <div class="inst-band inst-band--c">
+              <div class="inst-block" data-block="inst-portfolio">
+                <div class="inst-head">
+                  <h2 class="inst-title">Portfólio</h2>
+                  <span class="inst-note" data-slot="inst-portfolio-note"></span>
+                </div>
+                <div class="inst-bars" data-slot="inst-portfolio"></div>
+              </div>
+              <span class="inst-divider"></span>
+              <div class="inst-block" data-block="inst-presenca">
+                <h2 class="inst-title">Presença nacional</h2>
+                <div class="inst-stats" data-slot="inst-presenca"></div>
+                <div class="inst-bars" data-slot="inst-regioes"></div>
+              </div>
+              <span class="inst-divider inst-only-assessoria"></span>
+              <div class="inst-block inst-only-assessoria" data-block="inst-assessoria">
+                <div class="inst-head">
+                  <h2 class="inst-title">Performance da assessoria</h2>
+                  <span class="inst-note">Captação</span>
+                </div>
+                <div class="inst-table" data-slot="inst-assessoria"></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="inst-footer">
+            <span class="inst-brandline">BovAsset Intelligence<span class="inst-status" data-slot="inst-status" hidden></span></span>
+            <span class="inst-version" data-slot="inst-version"></span>
+          </footer>
+        </section>
       </main>
 
       <footer class="footer">
@@ -140,8 +253,10 @@
   <script src="js/sample-assessores.js"></script>
   <script src="js/scale.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/photos.js"></script>
   <script src="js/render.js"></script>
   <script src="js/render-assessores.js"></script>
+  <script src="js/render-institucional.js"></script>
   <script src="js/data.js"></script>
   <script src="js/cursor.js"></script>
   <script src="js/fullscreen.js"></script>
