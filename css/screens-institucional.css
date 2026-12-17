@@ -89,8 +89,9 @@ body[data-mode=institucional] .asof { display: none; }
 }
 .inst-tz { font-size: 14px; line-height: 20px; color: var(--inst-neutral-50); }
 
-/* ---------- Conteúdo: três faixas separadas por linhas (destaque, tendência, composição) ---------- */
-.inst-main { flex: 1; min-height: 0; padding: 20px 72px 24px; display: flex; flex-direction: column; }
+/* ---------- Conteúdo: três faixas separadas por linhas (destaque, tendência, composição) ----------
+ * Margem lateral de 32, alinhada ao topo e ao rodapé (sem o padding de 40 da caixa do Figma). */
+.inst-main { flex: 1; min-height: 0; padding: 20px 32px 24px; display: flex; flex-direction: column; }
 .inst-band { display: flex; align-items: stretch; gap: 40px; min-height: 0; }
 /* Alturas fixas: o gráfico mede a área antes de os números chegarem */
 .inst-band--a { flex: none; height: 183px; }
