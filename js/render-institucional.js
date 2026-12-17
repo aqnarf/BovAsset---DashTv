@@ -67,7 +67,11 @@ DASH.renderInstitucional = (function () {
     rendimento: /^rendimentos? distribuidos?/,
     capMes:    /^captacao (no )?mes/,
     capAno:    /^captacao (no )?ano/,
-    capHist:   /^captacao (historica|total|acumulada)/
+    capHist:   /^captacao (historica|total|acumulada)/,
+    investidores: /^investidores( ativos)?$/,
+    novos:     /^novos investidores/,
+    cresMes:   /^crescimento mensal/,
+    cresAno:   /^crescimento anual/
   };
   function lookup(data, key) {
     const re = ITEMS[key];
@@ -148,6 +152,154 @@ DASH.renderInstitucional = (function () {
     setSample("inst-captacao", sample);
   }
 
+
+  // ---------- Formatos curtos ----------
+  function pctText(v, digits, signed) {
+    const t = f.number(v * 100, digits == null ? 1 : digits) + "%";
+    return signed && v > 0 ? "+" + t : t;
+  }
+  function itemText(item) {
+    if (!item) return "—";
+    const v = item.value, k = item.format;
+    if (k === "currency") return "R$ " + moneyNum(v);
+    if (k === "percent") return pctText(v);
+    if (k === "percent+") return pctText(v, 1, true);
+    if (k === "number+") return (v > 0 ? "+" : "") + f.number(v);
+    return f.number(v);
+  }
+
+  // Linhas "rótulo · valor" (mesmo visual da Captação)
+  function rows(el, list) {
+    el.innerHTML = list.map(function (r) {
+      return '<div class="inst-row"><span class="inst-row-label">' + h.esc(r[0]) + "</span>" +
+        '<span class="inst-row-value">' + h.esc(r[1]) + "</span></div>";
+    }).join("");
+  }
+
+  // ---------- Linha 2: evolução do capital ativo (área, 12 meses) ----------
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function evolucao(data) {
+    const box = $("inst-evolucao"), note = $("inst-evolucao-note");
+    const series = data.series && data.series.capital_ativo ? data.series : DASH.sampleData.series;
+    h.block("inst-evolucao").classList.toggle("is-sample", series !== data.series && data !== DASH.sampleData);
+    const pts = ((series.capital_ativo || {}).points || []).slice(-12);
+    if (pts.length < 2) { box.innerHTML = ""; note.textContent = ""; return; }
+    const first = pts[0].value, last = pts[pts.length - 1].value;
+    const ch = first ? (last - first) / Math.abs(first) : 0;
+    note.innerHTML = '<span class="inst-note-icon ' + (ch >= 0 ? "is-up" : "is-down") + '">' + (ch >= 0 ? "▲" : "▼") + "</span> " +
+      h.esc(pctText(ch, 1, true)) + " em " + pts.length + " meses";
+
+    const W = box.clientWidth || 848, H = box.clientHeight || 200, LBL = 28, TOP = 12;
+    const ch0 = H - LBL;
+    let min = Infinity, max = -Infinity;
+    pts.forEach(function (p) { if (p.value < min) min = p.value; if (p.value > max) max = p.value; });
+    const lo = Math.max(0, min - (max - min) * 0.25), span = (max - lo) || 1;
+    const x = function (i) { return 6 + i * (W - 12) / (pts.length - 1); };
+    const y = function (v) { return TOP + (ch0 - TOP) * (1 - (v - lo) / span); };
+    let line = "";
+    pts.forEach(function (p, i) { line += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.value).toFixed(1); });
+    const area = line + "L" + x(pts.length - 1).toFixed(1) + " " + ch0 + "L" + x(0).toFixed(1) + " " + ch0 + "Z";
+    let svg = '<svg xmlns="' + SVGNS + '" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">' +
+      '<line class="inst-chart-base" x1="0" x2="' + W + '" y1="' + ch0 + '" y2="' + ch0 + '"/>' +
+      '<path class="inst-chart-area" d="' + area + '"/>' +
+      '<path class="inst-chart-line" d="' + line + '"/>' +
+      '<circle class="inst-chart-dot" cx="' + x(pts.length - 1).toFixed(1) + '" cy="' + y(last).toFixed(1) + '" r="6"/>';
+    pts.forEach(function (p, i) {
+      const anchor = i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle";
+      svg += '<text class="inst-chart-label' + (i === pts.length - 1 ? " is-last" : "") + '" x="' + x(i).toFixed(1) +
+        '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + h.esc(p.label) + "</text>";
+    });
+    box.innerHTML = svg + "</svg>";
+  }
+
+  // ---------- Linha 2: base de investidores ----------
+  function investidores(data) {
+    const r = lookup(data, "investidores");
+    const novos = lookup(data, "novos"), mes = lookup(data, "cresMes"), ano = lookup(data, "cresAno");
+    setSample("inst-investidores", r.sample);
+    const el = $("inst-investidores");
+    if (r.item) {
+      let num = el.querySelector(".inst-num");
+      if (!num) { el.innerHTML = '<span class="inst-num"></span>'; num = el.querySelector(".inst-num"); }
+      countTo("investidores", r.item.value, function (v) { num.textContent = f.number(Math.round(v)); });
+    } else { el.textContent = "—"; delete shown.investidores; }
+    $("inst-investidores-hint").textContent = r.item && r.item.hint ? r.item.hint : "Base consolidada de investidores";
+    setSample("inst-base", novos.sample || mes.sample || ano.sample);
+    rows($("inst-base"), [
+      ["Novos no mês", itemText(novos.item)],
+      ["Crescimento mensal", itemText(mes.item)],
+      ["Crescimento anual", itemText(ano.item)]
+    ]);
+  }
+
+  // Capital por investidor: barra empilhada + legenda
+  function perfil(data) {
+    const list = h.pick(data, "perfil", h.block("inst-perfil")) || [];
+    const total = list.reduce(function (a, p) { return a + p.value; }, 0) || 1;
+    $("inst-perfil-bar").innerHTML = list.map(function (p, i) {
+      return '<span class="inst-stack-seg s' + (i % 5) + '" style="width:' + (p.value / total * 100).toFixed(2) + '%"></span>';
+    }).join("");
+    $("inst-perfil-legend").innerHTML = list.map(function (p, i) {
+      return '<span class="inst-legend-item"><span class="inst-legend-dot s' + (i % 5) + '"></span>' +
+        h.esc(p.label) + " · " + h.esc(pctText(p.value, 0)) + "</span>";
+    }).join("");
+  }
+
+  // ---------- Linha 3: portfólio por modelo ----------
+  function barRows(el, list, max, labelFn, valueFn) {
+    el.innerHTML = list.map(function (it) {
+      const w = max ? Math.max(1.5, it.value / max * 100) : 0;
+      return '<div class="inst-bar">' + labelFn(it) +
+        '<span class="inst-bar-track"><span class="inst-bar-fill" style="width:' + w.toFixed(1) + '%"></span></span>' +
+        '<span class="inst-bar-value">' + h.esc(valueFn(it)) + "</span></div>";
+    }).join("");
+  }
+  function portfolio(data) {
+    const all = (h.pick(data, "produtos", h.block("inst-portfolio")) || []).slice()
+      .sort(function (a, b) { return b.value - a.value; });
+    const companies = {};
+    all.forEach(function (p) { companies[p.company] = 1; });
+    $("inst-portfolio-note").textContent = all.length + " modelos · " + Object.keys(companies).length + " empresas";
+    const list = all.slice(0, cfg.maxPortfolio || 7);
+    barRows($("inst-portfolio"), list, list.length ? list[0].value : 0, function (p) {
+      return '<span class="inst-bar-code">' + h.esc(p.code) + '</span><span class="inst-bar-sub">' + h.esc(p.company) + "</span>";
+    }, function (p) { return "R$ " + moneyNum(p.value); });
+  }
+
+  // ---------- Linha 3: presença nacional ----------
+  function presenca(data) {
+    const stats = h.pick(data, "presenca", h.block("inst-presenca")) || [];
+    const SHORT = [[/^unidades|^estados|^uf/, "Estados"], [/^munic/, "Municípios"], [/^regi/, "Regiões"]];
+    $("inst-presenca").innerHTML = stats.slice(0, 3).map(function (st) {
+      let label = st.label;
+      SHORT.forEach(function (s2) { if (s2[0].test(norm(st.label))) label = s2[1]; });
+      return '<div class="inst-stat"><span class="inst-stat-label">' + h.esc(label) + "</span>" +
+        '<span class="inst-stat-value">' + h.esc(f.number(st.value)) +
+        (st.detail ? '<span class="inst-stat-detail"> ' + h.esc(st.detail) + "</span>" : "") + "</span></div>";
+    }).join("");
+    const regs = (h.pick(data, "regioes", null) || []).slice().sort(function (a, b) { return b.value - a.value; });
+    barRows($("inst-regioes"), regs, regs.length ? regs[0].value : 0, function (r) {
+      return '<span class="inst-bar-code inst-bar-code--wide">' + h.esc(r.label) + "</span>";
+    }, function (r) { return pctText(r.value, 1); });
+  }
+
+  // ---------- Linha 3: performance da assessoria ----------
+  function assessoria(data) {
+    const all = h.pick(data, "assessores", h.block("inst-assessoria")) || [];
+    const list = all.slice(0, cfg.maxAssessores || 6);
+    const sum = function (k) { return all.reduce(function (a, r) { return a + (r[k] || 0); }, 0); };
+    const m = function (v) { return "R$ " + moneyNum(v); };
+    const row = function (cls, c) {
+      return '<div class="inst-trow ' + cls + '">' + c.map(function (x, i) {
+        return '<span class="inst-tcell' + (i === 2 ? " is-focus" : "") + '">' + h.esc(x) + "</span>";
+      }).join("") + "</div>";
+    };
+    $("inst-assessoria").innerHTML =
+      row("is-head", ["Assessor", "Clientes", "Mês", "Ano", "Histórico"]) +
+      list.map(function (r) { return row("", [r.name, f.number(r.clientes), m(r.mes), m(r.ano), m(r.historico)]); }).join("") +
+      row("is-total", ["Consolidado", f.number(sum("clientes")), m(sum("mes")), m(sum("ano")), m(sum("historico"))]);
+  }
+
   // ---------- Topo: data e hora de Brasília ----------
   function tick() {
     const now = new Date();
@@ -163,6 +315,7 @@ DASH.renderInstitucional = (function () {
     started = true;
     $("inst-label").textContent = cfg.headerLabel || "";
     $("inst-version").textContent = cfg.versionLabel || "";
+    if (cfg.showAssessoria === false) document.body.classList.add("inst-sem-assessoria");
     tick();
     setInterval(tick, 1000);
   }
@@ -181,6 +334,12 @@ DASH.renderInstitucional = (function () {
     capital(data);
     rendimento(data);
     captacao(data);
+    evolucao(data);
+    investidores(data);
+    perfil(data);
+    portfolio(data);
+    presenca(data);
+    if (cfg.showAssessoria !== false) assessoria(data);
   }
 
   function all(data, helpers) {

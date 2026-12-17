@@ -101,7 +101,12 @@ DASH.config.modes = {
     // Efeito dos valores crescendo: duração da contagem (ms). 0 desliga.
     countUpMs: 1600,
     // Espera antes da 1ª contagem, para a tela terminar de aparecer (ms)
-    countUpDelayMs: 500
+    countUpDelayMs: 500,
+    // Bloco "Performance da assessoria" (dado interno: false tira da tela)
+    showAssessoria: true,
+    // Máximo de linhas no portfólio e na tabela da assessoria (a tela é uma só)
+    maxPortfolio: 7,
+    maxAssessores: 6
   }
 };
 

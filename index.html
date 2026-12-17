@@ -133,13 +133,14 @@
           </header>
 
           <div class="inst-main">
-            <div class="inst-box">
+            <!-- Linha 1 · destaque: capital, rendimento e captação -->
+            <div class="inst-band inst-band--a">
               <div class="inst-block inst-block--hero" data-block="inst-capital">
                 <h2 class="inst-title">Capital ativo</h2>
                 <div class="inst-value inst-value--hero" data-slot="inst-capital"></div>
                 <div class="inst-tag" data-slot="inst-capital-delta" hidden></div>
               </div>
-              <span class="inst-divider inst-divider--box"></span>
+              <span class="inst-divider"></span>
               <div class="inst-side">
                 <div class="inst-block" data-block="inst-rendimento">
                   <h2 class="inst-title">Rendimento distribuído</h2>
@@ -150,6 +151,65 @@
                   <h2 class="inst-title">Captação</h2>
                   <div class="inst-rows" data-slot="inst-captacao"></div>
                 </div>
+              </div>
+            </div>
+
+            <div class="inst-rule"></div>
+
+            <!-- Linha 2 · tendência: evolução do capital e base de investidores -->
+            <div class="inst-band inst-band--b">
+              <div class="inst-block inst-block--chart" data-block="inst-evolucao">
+                <div class="inst-head">
+                  <h2 class="inst-title">Evolução do capital ativo</h2>
+                  <span class="inst-note" data-slot="inst-evolucao-note"></span>
+                </div>
+                <div class="inst-chart" data-slot="inst-evolucao"></div>
+              </div>
+              <span class="inst-divider"></span>
+              <div class="inst-side inst-side--wrap">
+                <div class="inst-block" data-block="inst-investidores">
+                  <h2 class="inst-title">Investidores ativos</h2>
+                  <div class="inst-value" data-slot="inst-investidores"></div>
+                  <p class="inst-hint" data-slot="inst-investidores-hint"></p>
+                </div>
+                <div class="inst-block" data-block="inst-base">
+                  <h2 class="inst-title">Base de investidores</h2>
+                  <div class="inst-rows" data-slot="inst-base"></div>
+                </div>
+                <div class="inst-profile" data-block="inst-perfil">
+                  <div class="inst-profile-bar">
+                    <span class="inst-profile-label">Capital por investidor</span>
+                    <div class="inst-stack" data-slot="inst-perfil-bar"></div>
+                  </div>
+                  <div class="inst-legend" data-slot="inst-perfil-legend"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inst-rule"></div>
+
+            <!-- Linha 3 · composição: portfólio, presença nacional e assessoria -->
+            <div class="inst-band inst-band--c">
+              <div class="inst-block" data-block="inst-portfolio">
+                <div class="inst-head">
+                  <h2 class="inst-title">Portfólio</h2>
+                  <span class="inst-note" data-slot="inst-portfolio-note"></span>
+                </div>
+                <div class="inst-bars" data-slot="inst-portfolio"></div>
+              </div>
+              <span class="inst-divider"></span>
+              <div class="inst-block" data-block="inst-presenca">
+                <h2 class="inst-title">Presença nacional</h2>
+                <div class="inst-stats" data-slot="inst-presenca"></div>
+                <div class="inst-bars" data-slot="inst-regioes"></div>
+              </div>
+              <span class="inst-divider inst-only-assessoria"></span>
+              <div class="inst-block inst-only-assessoria" data-block="inst-assessoria">
+                <div class="inst-head">
+                  <h2 class="inst-title">Performance da assessoria</h2>
+                  <span class="inst-note">Captação</span>
+                </div>
+                <div class="inst-table" data-slot="inst-assessoria"></div>
               </div>
             </div>
           </div>

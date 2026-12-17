@@ -23,8 +23,10 @@ body[data-mode=institucional] {
   --inst-neutral-900:  #2c2822;
   --inst-neutral-800:  #413d35;
   --inst-neutral-700:  #575248;  /* texts/text-secondary */
+  --inst-neutral-300:  #d6d3cd;  /* aproximado: trilhos das barras */
   --inst-neutral-50:   #fafaf9;
   --inst-teal-950:     #002421;
+  --inst-teal-700:     #007b65;  /* bovteal-700 (fg-brand-primary) */
   --inst-teal-400:     #00dbb4;
   --inst-teal-300:     #6debca;
   --inst-teal-50:      #e6fff7;
@@ -87,12 +89,23 @@ body[data-mode=institucional] .asof { display: none; }
 }
 .inst-tz { font-size: 14px; line-height: 20px; color: var(--inst-neutral-50); }
 
-/* ---------- Conteúdo (main-section): padding 32; caixa com padding 40 ---------- */
-.inst-main { flex: 1; min-height: 0; padding: 32px; display: flex; }
-.inst-box { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 40px; padding: 40px; }
+/* ---------- Conteúdo: três faixas separadas por linhas (destaque, tendência, composição) ---------- */
+.inst-main { flex: 1; min-height: 0; padding: 20px 72px 24px; display: flex; flex-direction: column; }
+.inst-band { display: flex; align-items: stretch; gap: 40px; min-height: 0; }
+/* Alturas fixas: o gráfico mede a área antes de os números chegarem */
+.inst-band--a { flex: none; height: 183px; }
+.inst-band--b { flex: none; height: 272px; }
+.inst-band--c { flex: 1; }
+.inst-rule { flex: none; height: 1px; margin: 22px 0; background: var(--inst-border); }
 .inst-side { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 40px; }
+.inst-side--wrap { flex-wrap: wrap; row-gap: 22px; align-content: flex-start; }
 .inst-block { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.inst-divider--box { height: 183px; align-self: flex-start; }
+.inst-band--a > .inst-block--hero,
+.inst-band--b > .inst-block--chart { flex: 1; }
+.inst-head { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; white-space: nowrap; }
+.inst-note { font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); }
+.inst-note-icon.is-up { color: var(--inst-teal-700); }
+.inst-note-icon.is-down { color: var(--inst-negative); }
 
 .inst-title {
   font-size: 20px;
@@ -147,6 +160,64 @@ body[data-mode=institucional] .asof { display: none; }
 
 /* Etiqueta "exemplo" (bloco sem linha na planilha) fora do texto */
 .inst .is-sample::before { top: 0; right: 0; font-size: 16px; }
+
+/* ---------- Gráfico de área (evolução do capital) ---------- */
+.inst-block--chart { gap: 12px; }
+.inst-chart { align-self: stretch; flex: 1; min-height: 0; }
+.inst-chart svg { display: block; overflow: visible; }
+.inst-chart-base { stroke: var(--inst-border); stroke-width: 1; }
+.inst-chart-area { fill: var(--inst-teal-400); fill-opacity: 0.22; }
+.inst-chart-line { fill: none; stroke: var(--inst-teal-700); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.inst-chart-dot { fill: var(--inst-teal-950); stroke: var(--inst-bg); stroke-width: 3; }
+.inst-chart-label { font-family: var(--font-family); font-weight: 500; font-size: 14px; fill: var(--inst-neutral-700); }
+.inst-chart-label.is-last { fill: var(--inst-neutral-950); }
+
+/* ---------- Capital por investidor (barra empilhada) ---------- */
+.inst-profile { flex: 0 0 100%; display: flex; flex-direction: column; gap: 10px; }
+.inst-profile-bar { display: flex; align-items: center; gap: 16px; }
+.inst-profile-label { font-size: 18px; line-height: 26px; color: var(--inst-neutral-900); white-space: nowrap; }
+.inst-stack { flex: 1; display: flex; gap: 2px; height: 12px; }
+.inst-stack-seg { display: block; height: 100%; }
+.inst-legend { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: var(--inst-neutral-700); white-space: nowrap; }
+.inst-legend-item { display: flex; align-items: center; gap: 6px; }
+.inst-legend-dot { width: 10px; height: 10px; display: inline-block; }
+.s0 { background: var(--inst-teal-950); }
+.s1 { background: var(--inst-teal-700); }
+.s2 { background: var(--inst-teal-400); }
+.s3 { background: var(--inst-teal-300); }
+.s4 { background: var(--inst-neutral-300); }
+
+/* ---------- Listas com barra (portfólio, regiões) ---------- */
+.inst-bars { align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+.inst-bar { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+.inst-bar-code { flex: none; width: 84px; font-size: 18px; line-height: 26px; color: var(--inst-neutral-900); overflow: hidden; text-overflow: ellipsis; }
+.inst-bar-code--wide { width: 132px; }
+.inst-bar-sub { flex: none; width: 120px; font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); overflow: hidden; text-overflow: ellipsis; }
+.inst-bar-track { flex: 1; height: 8px; background: var(--inst-border); }
+.inst-bar-fill { display: block; height: 100%; background: var(--inst-teal-700); }
+.inst-bar:first-child .inst-bar-fill { background: var(--inst-teal-950); }
+.inst-bar-value { flex: none; min-width: 92px; text-align: right; font-size: 18px; line-height: 26px; color: var(--inst-neutral-800); }
+
+/* ---------- Presença nacional: três números médios ---------- */
+.inst-stats { align-self: stretch; display: flex; gap: 32px; }
+.inst-stat { display: flex; flex-direction: column; gap: 4px; }
+.inst-stat-label { font-size: 16px; line-height: 24px; color: var(--inst-neutral-700); }
+.inst-stat-value { font-family: var(--inst-font-num); font-size: 40px; line-height: 44px; letter-spacing: -0.8px; color: var(--inst-text); white-space: nowrap; }
+.inst-stat-detail { margin-left: 4px; font-family: var(--font-family); font-size: 18px; letter-spacing: 0; color: var(--inst-neutral-700); }
+
+/* ---------- Performance da assessoria: tabela ---------- */
+.inst-table { align-self: stretch; display: flex; flex-direction: column; }
+.inst-trow { display: grid; grid-template-columns: 1fr 64px 92px 92px 92px; gap: 8px; align-items: center; height: 30px; white-space: nowrap; }
+.inst-tcell { font-size: 16px; line-height: 24px; color: var(--inst-neutral-800); text-align: right; overflow: hidden; text-overflow: ellipsis; }
+.inst-tcell:first-child { text-align: left; color: var(--inst-neutral-900); }
+.inst-tcell.is-focus { color: var(--inst-teal-700); }
+.inst-trow.is-head .inst-tcell { font-size: 14px; line-height: 20px; color: var(--inst-neutral-700); }
+.inst-trow.is-total { margin-top: 6px; height: 40px; padding: 0 12px 0 12px; background: var(--inst-teal-950); border-left: 4px solid var(--inst-teal-400); }
+.inst-trow.is-total .inst-tcell { color: var(--inst-teal-50); }
+.inst-trow.is-total .inst-tcell.is-focus { color: var(--inst-teal-300); }
+
+/* Sem o bloco da assessoria (config showAssessoria: false) */
+.inst-sem-assessoria .inst-only-assessoria { display: none; }
 
 /* ---------- Rodapé (valores-section): 64 de altura, linha embaixo ---------- */
 .inst-footer {
